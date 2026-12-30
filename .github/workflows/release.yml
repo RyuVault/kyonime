@@ -88,6 +88,16 @@ jobs:
           fi
           SHA=$(cut -d' ' -f1 dist/KYONIME.apk.sha256)
           SIZE=$(stat -c '%s' dist/KYONIME.apk)
+          cat > dist/RELEASE_NOTES.md <<EOF
+          KYONIME ${TAG} — release APK resmi pertama.
+
+          - APK: KYONIME.apk (${SIZE} bytes)
+          - SHA-256: ${SHA}
+          - Basis: komikku-app/anikku 3a4009d8, lisensi GPL-3.0
+          - Tema: Bauhaus (merah #D62828, kuning #F4C300, biru #1F4E9C, cream #F2EBDD, ink #111111), Jost, sudut 0 dp
+          - Ditandatangani dengan release keystore KYONIME
+          EOF
+          sed -i 's/^          //' dist/RELEASE_NOTES.md
           if gh release view "$TAG" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/KYONIME.apk dist/KYONIME.apk.sha256 -R "${GITHUB_REPOSITORY}" --clobber
           else
@@ -96,13 +106,7 @@ jobs:
               --target "${GITHUB_SHA}" \
               --title "KYONIME ${TAG}" \
               --latest \
-              --notes "KYONIME ${TAG} — release APK resmi pertama.
-
-- APK: KYONIME.apk (${SIZE} bytes)
-- SHA-256: \`${SHA}\`
-- Basis: komikku-app/anikku 3a4009d8, lisensi GPL-3.0
-- Tema: Bauhaus (merah #D62828, kuning #F4C300, biru #1F4E9C, cream #F2EBDD, ink #111111), Jost, sudut 0 dp
-- Ditandatangani dengan release keystore KYONIME"
+              --notes-file dist/RELEASE_NOTES.md
           fi
 
       - name: Upload workflow artifacts
