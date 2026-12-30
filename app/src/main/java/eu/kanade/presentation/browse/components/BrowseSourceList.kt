@@ -2,6 +2,7 @@ package eu.kanade.presentation.browse.components
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import eu.kanade.presentation.components.KyonimeBlue
+import eu.kanade.presentation.components.KyonimeHero
 import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.library.components.MangaListItem
 import exh.metadata.metadata.RaisedSearchMetadata
@@ -35,6 +38,7 @@ fun BrowseSourceList(
     onMangaLongClick: (Manga) -> Unit,
     // KMK -->
     selection: List<Manga>,
+    heroKicker: String = "Sumber",
     // KMK <--
 ) {
     // AY -->
@@ -54,6 +58,17 @@ fun BrowseSourceList(
                 if (mangaList.loadState.prepend is LoadState.Loading) {
                     BrowseSourceLoadingItem()
                 }
+            }
+
+            item(key = "kyonime-source-hero") {
+                KyonimeHero(
+                    title = "Jelajahi Sumber",
+                    kicker = heroKicker,
+                    statValue = mangaList.itemCount.toString(),
+                    statLabel = "judul",
+                    color = KyonimeBlue,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
             }
 
             items(count = mangaList.itemCount) { index ->

@@ -1,6 +1,7 @@
 package eu.kanade.presentation.browse
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -14,6 +15,9 @@ import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
 import eu.kanade.presentation.components.BulkSelectionToolbar
+import eu.kanade.presentation.components.KyonimeEmptyState
+import eu.kanade.presentation.components.KyonimeHero
+import eu.kanade.presentation.components.KyonimeYellow
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
@@ -101,6 +105,7 @@ fun GlobalSearchScreen(
             onLongClickItem = onLongClickItem,
             // KMK -->
             selection = bulkFavoriteState.selection,
+            searchQuery = state.searchQuery.orEmpty(),
             // KMK <--
         )
     }
@@ -117,11 +122,44 @@ internal fun GlobalSearchContent(
     fromSourceId: Long? = null,
     // KMK -->
     selection: List<Manga>,
+    searchQuery: String = "",
     // KMK <--
 ) {
+    val successCount = items.values
+        .filterIsInstance<SearchItemResult.Success>()
+        .sumOf { it.result.size }
     LazyColumn(
         contentPadding = contentPadding,
     ) {
+        item(key = "kyonime-search-hero") {
+            KyonimeHero(
+                title = "Pencarian",
+                kicker = if (searchQuery.isBlank()) {
+                    "${items.size} sumber"
+                } else {
+                    "\"$searchQuery\" · ${items.size} sumber"
+                },
+                statValue = successCount.toString(),
+                statLabel = "hasil",
+                color = KyonimeYellow,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+
+        if (items.isEmpty()) {
+            item(key = "kyonime-search-empty") {
+                KyonimeEmptyState(
+                    title = "Belum ada hasil",
+                    message = if (searchQuery.isBlank()) {
+                        "Ketik judul anime di kolom pencarian, hasil dari semua sumber terpasang muncul di sini."
+                    } else {
+                        "Tidak ada judul yang cocok dengan \"$searchQuery\". Coba kata kunci lain atau tambah sumber."
+                    },
+                    accent = KyonimeYellow,
+                )
+            }
+        }
+
         items.forEach { (source, result) ->
             item(key = "global-search-${source.id}") {
                 // KMK -->

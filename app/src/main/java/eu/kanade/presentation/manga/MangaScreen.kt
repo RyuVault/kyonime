@@ -76,6 +76,9 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.anime.components.AnimeSeasonListItem
 import eu.kanade.presentation.browse.RelatedMangaTitle
+import eu.kanade.presentation.components.KyonimeBlue
+import eu.kanade.presentation.components.KyonimeHero
+import eu.kanade.presentation.components.KyonimeRed
 import eu.kanade.presentation.components.relativeDateTimeText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
@@ -672,6 +675,23 @@ private fun MangaScreenSmallImpl(
                     // ANK <--
                 ) {
                     item(
+                        key = "kyonime-detail-hero",
+                        contentType = "kyonime_detail_hero",
+                        span = { GridItemSpan(maxLineSpan) },
+                    ) {
+                        val episodeCount = state.chapters.count { it is ChapterList.Item }
+                        KyonimeHero(
+                            title = state.manga.title,
+                            kicker = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) } +
+                                " · $episodeCount episode",
+                            statValue = episodeCount.toString(),
+                            statLabel = "episode",
+                            color = KyonimeBlue,
+                            modifier = Modifier.padding(vertical = 8.dp),
+                        )
+                    }
+
+                    item(
                         // AM -->
                         key = EXACT_HEIGHT_KEY_PREFIX + MangaScreenItem.INFO_BOX,
                         // <-- AM
@@ -1265,6 +1285,16 @@ private fun MangaScreenLargeImpl(
                                 .verticalScroll(rememberScrollState())
                                 .padding(bottom = contentPadding.calculateBottomPadding()),
                         ) {
+                            val episodeCount = state.chapters.count { it is ChapterList.Item }
+                            KyonimeHero(
+                                title = state.manga.title,
+                                kicker = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) } +
+                                    " · $episodeCount episode",
+                                statValue = episodeCount.toString(),
+                                statLabel = "episode",
+                                color = KyonimeBlue,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                            )
                             MangaInfoBox(
                                 isTabletUi = true,
                                 appBarPadding = contentPadding.calculateTopPadding(),
@@ -1656,6 +1686,24 @@ private fun LazyGridScope.sharedChapterItems(
     itemModifier: Modifier = Modifier,
     // <-- AY
 ) {
+    // KYONIME -->
+    item(
+        key = "kyonime-episode-hero",
+        contentType = "kyonime_episode_hero",
+        span = { GridItemSpan(maxLineSpan) },
+    ) {
+        val episodeCount = chapters.count { it is ChapterList.Item }
+        KyonimeHero(
+            title = "Daftar Episode",
+            kicker = "${manga.title} · $episodeCount",
+            statValue = episodeCount.toString(),
+            statLabel = "episode",
+            color = KyonimeRed,
+            modifier = itemModifier,
+        )
+    }
+    // KYONIME <--
+
     items(
         items = chapters,
         key = { item ->

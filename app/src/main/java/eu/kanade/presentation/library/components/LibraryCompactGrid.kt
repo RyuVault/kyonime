@@ -2,9 +2,12 @@ package eu.kanade.presentation.library.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import eu.kanade.presentation.components.KyonimeHero
+import eu.kanade.presentation.components.KyonimeRed
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.MangaCover
@@ -28,6 +31,21 @@ fun LibraryCompactGrid(
         contentPadding = contentPadding,
     ) {
         globalSearchItem(searchQuery, onGlobalSearchClicked)
+
+        item(
+            key = "kyonime-library-hero",
+            contentType = "kyonime_library_hero",
+            span = { GridItemSpan(maxLineSpan) },
+        ) {
+            val inProgress = items.count { it.libraryManga.lastRead > 0 || it.libraryManga.readCount > 0 }
+            KyonimeHero(
+                title = "Perpustakaan",
+                kicker = "$inProgress lanjut tonton · ${items.size} judul",
+                statValue = items.size.toString(),
+                statLabel = "judul",
+                color = KyonimeRed,
+            )
+        }
 
         items(
             items = items,

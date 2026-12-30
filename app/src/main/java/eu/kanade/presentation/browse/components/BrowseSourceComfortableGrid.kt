@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import eu.kanade.presentation.components.KyonimeBlue
+import eu.kanade.presentation.components.KyonimeHero
 import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.library.components.MangaComfortableGridItem
 import exh.metadata.metadata.RaisedSearchMetadata
@@ -32,6 +34,7 @@ fun BrowseSourceComfortableGrid(
     onMangaLongClick: (Manga) -> Unit,
     // KMK -->
     selection: List<Manga>,
+    heroKicker: String = "Sumber",
     usePanoramaCover: Boolean = false,
     // KMK <--
 ) {
@@ -45,6 +48,20 @@ fun BrowseSourceComfortableGrid(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 BrowseSourceLoadingItem()
             }
+        }
+
+        item(
+            key = "kyonime-source-hero",
+            contentType = "kyonime_source_hero",
+            span = { GridItemSpan(maxLineSpan) },
+        ) {
+            KyonimeHero(
+                title = "Jelajahi Sumber",
+                kicker = heroKicker,
+                statValue = mangaList.itemCount.toString(),
+                statLabel = "judul",
+                color = KyonimeBlue,
+            )
         }
 
         items(count = mangaList.itemCount) { index ->

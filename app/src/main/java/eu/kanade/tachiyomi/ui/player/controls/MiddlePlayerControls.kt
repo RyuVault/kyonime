@@ -7,15 +7,17 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -29,11 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.R
+import eu.kanade.presentation.components.KyonimeInk
+import eu.kanade.presentation.components.KyonimeRed
+import eu.kanade.presentation.components.KyonimeYellow
 import eu.kanade.tachiyomi.ui.player.controls.components.ControlsButton
 import `is`.xyz.mpv.Utils
 import tachiyomi.i18n.aniyomi.AYMR
@@ -100,34 +104,41 @@ fun MiddlePlayerControls(
                         Utils.prettyTime(abs(gestureSeekAmount.second)),
                         Utils.prettyTime(gestureSeekAmount.first + gestureSeekAmount.second),
                     ),
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        shadow = Shadow(Color.Black, blurRadius = 5f),
-                    ),
+                    modifier = Modifier
+                        .background(KyonimeInk)
+                        .border(2.dp, KyonimeYellow)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                 )
             }
 
-            (isLoading || isLoadingEpisode) && showLoadingCircle -> CircularProgressIndicator(Modifier.size(96.dp))
+            (isLoading || isLoadingEpisode) && showLoadingCircle -> CircularProgressIndicator(Modifier.size(84.dp), color = KyonimeYellow, strokeWidth = 8.dp)
             else -> {
                 AnimatedVisibility(
                     visible = controlsShown && !areControlsLocked,
                     enter = enter,
                     exit = exit,
                 ) {
-                    Image(
-                        painter = rememberAnimatedVectorPainter(icon, !paused),
+                    Box(
                         modifier = Modifier
                             .size(96.dp)
-                            .clip(CircleShape)
+                            .background(KyonimeRed)
+                            .border(3.dp, Color.White)
                             .clickable(
                                 interaction,
                                 ripple(),
                                 onClick = onPlayPauseClick,
-                            )
-                            .padding(MaterialTheme.padding.medium),
-                        contentDescription = null,
-                    )
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(
+                            painter = rememberAnimatedVectorPainter(icon, !paused),
+                            modifier = Modifier.size(56.dp),
+                            contentDescription = null,
+                        )
+                    }
                 }
             }
         }

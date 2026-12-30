@@ -3,10 +3,13 @@ package eu.kanade.presentation.library.components
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.KyonimeHero
+import eu.kanade.presentation.components.KyonimeRed
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.MangaCover
@@ -38,6 +41,18 @@ internal fun LibraryList(
                     onClick = onGlobalSearchClicked,
                 )
             }
+        }
+
+        item(key = "kyonime-library-hero") {
+            val inProgress = items.count { it.libraryManga.lastRead > 0 || it.libraryManga.readCount > 0 }
+            KyonimeHero(
+                title = "Perpustakaan",
+                kicker = "$inProgress lanjut tonton · ${items.size} judul",
+                statValue = items.size.toString(),
+                statLabel = "judul",
+                color = KyonimeRed,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
         }
 
         items(

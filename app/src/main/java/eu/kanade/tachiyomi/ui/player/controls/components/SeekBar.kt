@@ -17,12 +17,15 @@
 
 package eu.kanade.tachiyomi.ui.player.controls.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +43,11 @@ import androidx.compose.ui.unit.dp
 import dev.vivvvek.seeker.Seeker
 import dev.vivvvek.seeker.SeekerDefaults
 import dev.vivvvek.seeker.Segment
+import eu.kanade.presentation.components.KyonimeBlue
+import eu.kanade.presentation.components.KyonimeCream
+import eu.kanade.presentation.components.KyonimeInk
+import eu.kanade.presentation.components.KyonimeRed
+import eu.kanade.presentation.components.KyonimeYellow
 import eu.kanade.tachiyomi.animesource.model.ChapterType
 import eu.kanade.tachiyomi.ui.player.controls.LocalPlayerButtonsClickEvent
 import `is`.xyz.mpv.Utils
@@ -109,10 +117,10 @@ fun SeekbarWithTimers(
                 },
             modifier = Modifier.weight(1f),
             colors = SeekerDefaults.seekerColors(
-                progressColor = MaterialTheme.colorScheme.primary,
-                thumbColor = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.background,
-                readAheadColor = MaterialTheme.colorScheme.inversePrimary,
+                progressColor = KyonimeRed,
+                thumbColor = KyonimeYellow,
+                trackColor = KyonimeCream.copy(alpha = 0.35f),
+                readAheadColor = KyonimeBlue,
             ),
         )
         VideoTimer(
@@ -138,14 +146,17 @@ fun VideoTimer(
     Text(
         modifier = modifier
             .fillMaxHeight()
+            .background(KyonimeInk)
+            .border(2.dp, KyonimeYellow)
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(),
                 onClick = onClick,
             )
-            .wrapContentHeight(Alignment.CenterVertically),
+            .wrapContentHeight(Alignment.CenterVertically)
+            .padding(horizontal = 6.dp),
         text = Utils.prettyTime(value.toInt(), isInverted),
-        color = Color.White,
+        color = KyonimeCream,
         textAlign = TextAlign.Center,
     )
 }

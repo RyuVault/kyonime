@@ -90,6 +90,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -276,6 +277,11 @@ class PlayerViewModel @JvmOverloads constructor(
     val selectedHosterVideoIndex = _selectedHosterVideoIndex.asStateFlow()
     private val _currentVideo = MutableStateFlow<Video?>(null)
     val currentVideo = _currentVideo.asStateFlow()
+
+    // KYONIME -->
+    private val _kyonimePlaybackFailure = MutableStateFlow<KyonimePlaybackFailure?>(null)
+    val kyonimePlaybackFailure = _kyonimePlaybackFailure.asStateFlow()
+    // KYONIME <--
 
     private val _pausedState = MutableStateFlow<Boolean?>(false)
     val pausedState = _pausedState.asStateFlow()
@@ -1738,7 +1744,7 @@ class PlayerViewModel @JvmOverloads constructor(
                     loadVideo(source, video, hosterIdx, videoIdx)
                 } catch (e: ExceptionWithStringResource) {
                     hasPendingVideoFallback.set(false)
-                    eventChannel.send(Event.SetVideoLoadError(e))
+                    kyonimeReportPlaybackFailure(e)
                     return
                 }
             }
@@ -1749,10 +1755,8 @@ class PlayerViewModel @JvmOverloads constructor(
                 _hosterState.value.any { it is HosterState.Loading } -> {}
                 else -> {
                     hasPendingVideoFallback.set(false)
-                    eventChannel.send(
-                        Event.SetVideoLoadError(
-                            ExceptionWithStringResource("No available videos", AYMR.strings.no_available_videos),
-                        ),
+                    kyonimeReportPlaybackFailure(
+                        ExceptionWithStringResource("No available videos", AYMR.strings.no_available_videos),
                     )
                 }
             }
@@ -1768,6 +1772,7 @@ class PlayerViewModel @JvmOverloads constructor(
         // ANK --> Don't carry a postponed selection over from the previous episode
         hasPendingVideoFallback.set(false)
         // ANK <--
+        _kyonimePlaybackFailure.update { _ -> null }
 
         _hosterList.update { _ -> hosterList }
         _hosterExpandedList.update { _ ->
@@ -1904,10 +1909,16 @@ class PlayerViewModel @JvmOverloads constructor(
             try {
                 if (!loadVideo(source, newVideo, hosterIdx, videoIdx)) {
                     // loadVideo() bailed out because other hosters are still resolving
-                    recordPendingVideoFallback(source)
+                    if (!recordPendingVideoFallback(source)) {
+                        kyonimeReportPlaybackFailure(
+                            ExceptionWithStringResource("No available videos", AYMR.strings.no_available_videos),
+                        )
+                    }
                 }
-            } catch (e: ExceptionWithStringResource) {
-                eventChannel.send(Event.SetVideoLoadError(e))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                kyonimeReportPlaybackFailure(e)
             }
             // ANK <--
         }
@@ -1982,6 +1993,7 @@ class PlayerViewModel @JvmOverloads constructor(
         hasPendingVideoFallback.set(false)
         // ANK <--
 
+        _kyonimePlaybackFailure.update { _ -> null }
         eventChannel.send(Event.SetVideo(resolvedVideo))
         return true
     }
@@ -2001,11 +2013,21 @@ class PlayerViewModel @JvmOverloads constructor(
         }
 
         viewModelScope.launchIO {
-            val success = loadVideo(currentSource.value, video, hosterIndex, videoIndex)
+            val source = currentSource.value
+            val success = try {
+                loadVideo(source, video, hosterIndex, videoIndex)
+            } catch (e: ExceptionWithStringResource) {
+                kyonimeReportPlaybackFailure(e)
+                false
+            }
             if (success) {
                 if (sheetShown.value == Sheets.QualityTracks) {
                     dismissSheet()
                 }
+            } else if (source != null && !recordPendingVideoFallback(source)) {
+                kyonimeReportPlaybackFailure(
+                    ExceptionWithStringResource("No available videos", AYMR.strings.no_available_videos),
+                )
             }
         }
     }
@@ -2639,6 +2661,128 @@ class PlayerViewModel @JvmOverloads constructor(
     fun setPrimaryCustomButtonTitle(button: CustomButton) {
         _primaryButtonTitle.update { _ -> button.name }
     }
+
+    // KYONIME -->
+    data class KyonimePlaybackFailure(
+        val error: Throwable,
+        val hosterName: String?,
+        val sourceName: String?,
+        val videoTitle: String?,
+        val videoUrl: String?,
+        val episodeTitle: String?,
+        val animeTitle: String?,
+    )
+
+    /**
+     * Surfaces a playback failure in the player overlay instead of closing the activity.
+     * Records which hoster/source/video failed so the overlay and the saved report can name them.
+     */
+    private fun kyonimeReportPlaybackFailure(error: Throwable) {
+        updateIsLoadingEpisode(false)
+        isLoading.update { _ -> false }
+        val (hosterIndex, videoIndex) = _selectedHosterVideoIndex.value
+        val hosterState = _hosterState.value.getOrNull(hosterIndex)
+        val selectedVideo = (hosterState as? HosterState.Ready)?.videoList?.getOrNull(videoIndex)
+        val currentVideo = _currentVideo.value
+        _kyonimePlaybackFailure.value = KyonimePlaybackFailure(
+            error = error,
+            hosterName = hosterState?.name ?: _hosterList.value.getOrNull(hosterIndex)?.hosterName,
+            sourceName = _currentSource.value?.name,
+            videoTitle = currentVideo?.videoTitle?.takeIf { it.isNotBlank() } ?: selectedVideo?.videoTitle,
+            videoUrl = currentVideo?.videoUrl ?: selectedVideo?.videoUrl,
+            episodeTitle = _currentEpisode.value?.name,
+            animeTitle = _currentAnime.value?.title,
+        )
+        eventChannel.send(Event.SetVideoLoadError(error))
+    }
+
+    fun dismissKyonimePlaybackFailure() {
+        _kyonimePlaybackFailure.update { _ -> null }
+    }
+
+    /** Retry the failing video, or the best remaining candidate when none is recorded. */
+    fun kyonimeRetryPlayback() {
+        val source = _currentSource.value ?: return
+        _kyonimePlaybackFailure.update { _ -> null }
+        val (hosterIndex, videoIndex) = _selectedHosterVideoIndex.value
+        val hosterState = _hosterState.value.getOrNull(hosterIndex) as? HosterState.Ready
+        val video = hosterState?.videoList?.getOrNull(videoIndex)
+        viewModelScope.launchIO {
+            try {
+                val loaded = if (video != null) {
+                    loadVideo(source, video, hosterIndex, videoIndex)
+                } else {
+                    loadBestVideo()
+                }
+                if (!loaded && !recordPendingVideoFallback(source)) {
+                    kyonimeReportPlaybackFailure(
+                        ExceptionWithStringResource("No available videos", AYMR.strings.no_available_videos),
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                kyonimeReportPlaybackFailure(e)
+            }
+        }
+    }
+
+    /**
+     * Moves playback to the next usable mirror: other videos on ready hosters first,
+     * then reloads one hoster stuck in Error/Idle before giving up with the overlay.
+     */
+    fun kyonimeSwitchMirror() {
+        val source = _currentSource.value ?: return
+        _kyonimePlaybackFailure.update { _ -> null }
+        viewModelScope.launchIO {
+            val (failedHoster, failedVideo) = _selectedHosterVideoIndex.value
+            val candidates = _hosterState.value.flatMapIndexed { hosterIndex, hoster ->
+                if (hoster !is HosterState.Ready) return@flatMapIndexed emptyList<Pair<Int, Int>>()
+                hoster.videoList.indices.mapNotNull { videoIndex ->
+                    if (hosterIndex == failedHoster && videoIndex == failedVideo) return@mapNotNull null
+                    if (hoster.videoState.getOrNull(videoIndex) == Video.State.Error) return@mapNotNull null
+                    hosterIndex to videoIndex
+                }
+            }
+            for ((hosterIndex, videoIndex) in candidates) {
+                val hoster = _hosterState.value.getOrNull(hosterIndex) as? HosterState.Ready ?: continue
+                val video = hoster.videoList.getOrNull(videoIndex) ?: continue
+                val loaded = try {
+                    loadVideo(source, video, hosterIndex, videoIndex)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    false
+                }
+                if (loaded) return@launchIO
+            }
+
+            val retryIndex = _hosterState.value.indexOfFirst { it is HosterState.Error || it is HosterState.Idle }
+            val retryHoster = _hosterList.value.getOrNull(retryIndex)
+            if (retryIndex != -1 && retryHoster != null) {
+                _hosterState.updateAt(retryIndex, HosterState.Loading(retryHoster.hosterName))
+                val newState = EpisodeLoader.loadHosterVideos(source = source, hoster = retryHoster, force = true)
+                _hosterState.updateAt(retryIndex, newState)
+                if (newState is HosterState.Ready && newState.videoList.isNotEmpty()) {
+                    val loaded = try {
+                        loadVideo(source, newState.videoList.first(), retryIndex, 0)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        false
+                    }
+                    if (loaded) return@launchIO
+                }
+            }
+
+            if (!recordPendingVideoFallback(source)) {
+                kyonimeReportPlaybackFailure(
+                    ExceptionWithStringResource("No available videos", AYMR.strings.no_available_videos),
+                )
+            }
+        }
+    }
+    // KYONIME <--
 
     sealed class Event {
         data class SetCoverResult(val result: SetAsCover, val artType: ArtType) : Event()

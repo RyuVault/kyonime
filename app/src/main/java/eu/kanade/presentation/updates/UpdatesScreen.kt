@@ -21,10 +21,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.KyonimeBlue
+import eu.kanade.presentation.components.KyonimeEmptyState
+import eu.kanade.presentation.components.KyonimeHero
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -112,9 +116,11 @@ fun UpdateScreen(
     ) { contentPadding ->
         when {
             state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
-            state.items.isEmpty() -> EmptyScreen(
-                stringRes = MR.strings.information_no_recent,
-                modifier = Modifier.padding(contentPadding),
+            state.items.isEmpty() -> KyonimeEmptyState(
+                title = "Belum ada update",
+                message = "Tarik untuk segarkan atau tekan tombol segarkan supaya episode baru dari perpustakaan muncul di sini.",
+                accent = KyonimeBlue,
+                modifier = Modifier.padding(contentPadding).padding(top = 8.dp),
             )
             else -> {
                 val scope = rememberCoroutineScope()
@@ -138,6 +144,17 @@ fun UpdateScreen(
                     FastScrollLazyColumn(
                         contentPadding = contentPadding,
                     ) {
+                        item(key = "kyonime-updates-hero") {
+                            KyonimeHero(
+                                title = "Update Terbaru",
+                                kicker = "Perpustakaan · ${state.items.size} episode",
+                                statValue = state.items.size.toString(),
+                                statLabel = "episode",
+                                color = KyonimeBlue,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
+
                         updatesLastUpdatedItem(lastUpdated)
 
                         updatesUiItems(

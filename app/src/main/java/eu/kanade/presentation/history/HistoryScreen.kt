@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import eu.kanade.presentation.components.AppBar
@@ -25,6 +26,9 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.relativeDateText
+import eu.kanade.presentation.components.KyonimeEmptyState
+import eu.kanade.presentation.components.KyonimeHero
+import eu.kanade.presentation.components.KyonimeYellow
 import eu.kanade.presentation.history.components.HistoryItem
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.presentation.updates.formatProgress
@@ -122,9 +126,15 @@ fun HistoryScreen(
                 } else {
                     AYMR.strings.information_no_recent_anime
                 }
-                EmptyScreen(
-                    stringRes = msg,
-                    modifier = Modifier.padding(contentPadding),
+                KyonimeEmptyState(
+                    title = if (!state.searchQuery.isNullOrEmpty()) "Tidak ada hasil" else "Riwayat kosong",
+                    message = if (!state.searchQuery.isNullOrEmpty()) {
+                        "Tidak ada judul yang cocok dengan pencarian \"${state.searchQuery}\"."
+                    } else {
+                        "Episode yang mulai kamu tonton akan tercatat di sini, lengkap dengan posisi terakhirnya."
+                    },
+                    accent = KyonimeYellow,
+                    modifier = Modifier.padding(contentPadding).padding(top = 8.dp),
                 )
             } else {
                 // KMK -->
@@ -171,6 +181,18 @@ private fun HistoryScreenContent(
     FastScrollLazyColumn(
         contentPadding = contentPadding,
     ) {
+        item(key = "kyonime-history-hero") {
+            val watched = history.count { it is HistoryUiModel.Item }
+            KyonimeHero(
+                title = "Riwayat Tonton",
+                kicker = "Terakhir ditonton · ${history.size} baris",
+                statValue = watched.toString(),
+                statLabel = "episode",
+                color = KyonimeYellow,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+
         items(
             items = history,
             key = { "history-${it.hashCode()}" },

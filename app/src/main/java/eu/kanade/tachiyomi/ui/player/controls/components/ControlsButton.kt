@@ -17,6 +17,7 @@
 
 package eu.kanade.tachiyomi.ui.player.controls.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CatchingPokemon
 import androidx.compose.material3.Icon
@@ -72,7 +74,7 @@ fun ControlsButton(
                 interactionSource = interactionSource,
                 indication = null,
             )
-            .clip(CircleShape)
+            .border(2.dp, iconColor.copy(alpha = 0.35f), RoundedCornerShape(0.dp))
             .indication(
                 interactionSource,
                 ripple(),
@@ -114,7 +116,7 @@ fun ControlsButton(
                 indication = null,
 
             )
-            .clip(CircleShape)
+            .border(2.dp, color.copy(alpha = 0.35f), RoundedCornerShape(0.dp))
             .indication(
                 interactionSource,
                 ripple(),

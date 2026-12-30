@@ -142,6 +142,7 @@ fun BrowseSourceContent(
         LibraryDisplayMode.ComfortableGrid -> {
             BrowseSourceComfortableGrid(
                 mangaList = mangaList,
+                heroKicker = source?.name ?: "Sumber",
                 columns = columns,
                 contentPadding = contentPadding,
                 onMangaClick = onMangaClick,
@@ -155,6 +156,7 @@ fun BrowseSourceContent(
         LibraryDisplayMode.ComfortableGridPanorama -> {
             BrowseSourceComfortableGrid(
                 mangaList = mangaList,
+                heroKicker = source?.name ?: "Sumber",
                 columns = columns,
                 contentPadding = contentPadding,
                 onMangaClick = onMangaClick,
@@ -169,6 +171,7 @@ fun BrowseSourceContent(
         LibraryDisplayMode.List -> {
             BrowseSourceList(
                 mangaList = mangaList,
+                heroKicker = source?.name ?: "Sumber",
                 // AY -->
                 entries = entries,
                 topBarHeight = topBarHeight,
@@ -184,6 +187,7 @@ fun BrowseSourceContent(
         LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> {
             BrowseSourceCompactGrid(
                 mangaList = mangaList,
+                heroKicker = source?.name ?: "Sumber",
                 columns = columns,
                 contentPadding = contentPadding,
                 onMangaClick = onMangaClick,

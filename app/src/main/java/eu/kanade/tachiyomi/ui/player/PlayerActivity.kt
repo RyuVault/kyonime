@@ -330,7 +330,9 @@ class PlayerActivity : BaseActivity() {
                     }
                     // ANK -->
                     is PlayerViewModel.Event.SetVideoLoadError -> {
-                        setInitialEpisodeError(event.error)
+                        // KYONIME: the in-player overlay already names the failing hoster and
+                        // offers Coba Lagi / Pindah Mirror, so the activity stays open here.
+                        logcat(LogPriority.ERROR, event.error)
                     }
                     // ANK <--
                 }
@@ -364,6 +366,7 @@ class PlayerActivity : BaseActivity() {
                             }
                         },
                     )
+                    KyonimePlaybackOverlay(viewModel = viewModel)
                     PlayerControls(
                         viewModel = viewModel,
                         castManager = castManager, // Pass the castManager instance
