@@ -21,7 +21,7 @@ Last updated: 2026-12-30 (WIB)
 |---|---|
 | `acd96a73cbec81b7eb278e676a00f5a260868ca5` | KYONIME Stage 1: rebrand, Bauhaus theme foundation, debug CI |
 | `7ec1441e01e217616251954897bba7b2efcd5b5b` | ci: use preinstalled Android SDK on runner |
-| (next commit) | docs: add Stage 1 build log |
+| `65d5a5814411010654d5008c7892f1f5c7a33eb1` | docs: add Stage 1 build log |
 
 The first commit sits directly on top of upstream `3a4009d8`; no upstream history was squashed or rewritten.
 
