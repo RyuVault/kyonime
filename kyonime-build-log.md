@@ -152,6 +152,7 @@ Pushed through the GitHub REST API (blobs → tree on existing `main` tree → c
 | [52688743944](https://github.com/RyuVault/kyonime/actions/runs/52688743944) | `fb90f598` | failure — missing imports (`dp`, `Modifier`), wrong `HosterState` package |
 | [52689165483](https://github.com/RyuVault/kyonime/actions/runs/52689165483) | `e03bb764` | failure — `CancellationException` double import, `send()` called from non-suspend helper, `Video.State.Error` used as value |
 | [52689699885](https://github.com/RyuVault/kyonime/actions/runs/52689699885) | `c134c219` | **success** — `:app:assembleDebug` |
+| [52690282830](https://github.com/RyuVault/kyonime/actions/runs/52690282830) | `8ac5b835` | **success** — `:app:assembleDebug` (setelah commit build log) |
 
 ## Stage 3 changes
 
@@ -166,3 +167,35 @@ Pushed through the GitHub REST API (blobs → tree on existing `main` tree → c
 | Activity tetap terbuka saat gagal mid-sesi (overlay yang menangani), `Event.SetVideoLoadError` hanya di-log | Done — `PlayerActivity` |
 
 Catatan fallback: hanya membaca URL yang memang sudah ada di halaman hoster (regex HLS/MP4); host di luar daftar atau halaman yang butuh JS tetap jatuh ke pesan "No available videos" + laporan.
+
+## Release run
+
+| Run | Ref | Result |
+|---|---|---|
+| [52690293978](https://github.com/RyuVault/kyonime/actions/runs/52690293978) | `v0.1.0-kyonime.2` | **success** — signed release, apksigner verify passed, GitHub Release published non-prerelease (Latest) |
+
+## Release assets
+
+| Asset | Size | SHA-256 |
+|---|---|---|
+| `KYONIME.apk` | 262,076,652 bytes | `01c5d330436915229b8fd434ca4bab01a11dee2ad3c7e3a661259be6a35a2c9a` |
+| `KYONIME.apk.sha256` | 78 bytes | isi file `01c5d330…a2c9a  KYONIME.apk`, cocok dengan asset digest GitHub |
+
+Versi sebelumnya `KYONIME.apk` (262,060,264 bytes, `30f40c92…433391c`) terverifikasi lewat unduhan penuh. Unduhan penuh aset baru lewat proxy sandbox ditolak (`upstream_response_too_large`), jadi verifikasi di sini memakai digest SHA-256 yang dihitung GitHub untuk aset + isi `KYONIME.apk.sha256` yang diunduh utuh.
+
+Release: https://github.com/RyuVault/kyonime/releases/tag/v0.1.0-kyonime.2
+Download: https://github.com/RyuVault/kyonime/releases/download/v0.1.0-kyonime.2/KYONIME.apk
+
+## Stage 3 checklist
+
+| Item | Status |
+|---|---|
+| Hero Bauhaus 7 layar | Done |
+| Chrome player (tombol persegi, play/pause blok merah, seek bar palet, timer gelap) | Done |
+| Overlay error pemutaran: Coba Lagi / Pindah Mirror / Simpan Laporan / Tutup | Done |
+| Laporan pemutaran tersimpan lokal (`kyonime-laporan/`) | Done |
+| Pesan error lebih jelas | Done |
+| Fallback extractor per host (mp4upload, voe, dood/dsvplay/mp4cache, streamtape) | Done |
+| Push ke `main` via REST API | Done |
+| CI debug hijau | Done |
+| Tag + Release `v0.1.0-kyonime.2` (signed, Latest) | Done |
