@@ -1,4 +1,4 @@
-# KYONIME Build Log — Stage 1
+# KYONIME Build Log — Stage 1 & Stage 2
 
 Last updated: 2026-12-30 (WIB)
 
@@ -63,3 +63,61 @@ The failed run was an infrastructure step, not a code error; removing that step 
 | Release APK / signed builds | Not started |
 | Keystore / release signing | Not started |
 | Release, preview, benchmark, Codeberg mirror, website workflows | Removed; only debug CI remains |
+
+---
+
+# Stage 2 — Bauhaus screen restyle + signed release
+
+Last updated: 2026-12-30 (WIB)
+
+## Version & tag
+
+| Item | Value |
+|---|---|
+| Version | `versionName = "0.1.0-kyonime.1"`, `versionCode = 1` |
+| Tag | `v0.1.0-kyonime.1` → commit `45b3235c5b8e3c3e1c73d14df2ac7761f1bfa034` |
+| Release | https://github.com/RyuVault/kyonime/releases/tag/v0.1.0-kyonime.1 (Latest, not prerelease) |
+
+## Commits on `main`
+
+| Commit | Message |
+|---|---|
+| `8408e0d76a70e0e45f4cdf424e6de8cd9ed05793` | Tahap 2 KYONIME: restyle Bauhaus, signing rilis, workflow release v0.1.0-kyonime.1 |
+| `e7e60aa00b46bf9769c3a5f8cd4978c5f0cf0d54` | fix: release workflow YAML notes block |
+| `45b3235c5b8e3c3e1c73d14df2ac7761f1bfa034` | fix: release workflow keystore path outside runner context |
+
+## CI (debug, secretless)
+
+| Run | Commit | Result |
+|---|---|---|
+| [52681849393](https://github.com/RyuVault/kyonime/actions/runs/52681849393) | `45b3235c` | **success** — `:app:assembleDebug` |
+
+## Release run
+
+Workflow: `.github/workflows/release.yml` (tag `v*` / manual). Secrets: `KYONIME_KEYSTORE_BASE64`, `KYONIME_KEYSTORE_PASSWORD`, `KYONIME_KEY_ALIAS`, `KYONIME_KEY_PASSWORD` (values never committed or logged).
+
+| Run | Ref | Result |
+|---|---|---|
+| [52681923915](https://github.com/RyuVault/kyonime/actions/runs/52681923915) | `v0.1.0-kyonime.1` | **success** — signed release, apksigner verify passed, GitHub Release published (`--latest`) |
+
+## Release assets
+
+| Asset | Size | SHA-256 |
+|---|---|---|
+| `KYONIME.apk` | 262,060,264 bytes | `30f40c92b9b52f8e3ab076a36878ffc8502a16b82883686d07d431edb433391c` |
+| `KYONIME.apk.sha256` | 78 bytes | matches GitHub asset digest |
+
+Download: https://github.com/RyuVault/kyonime/releases/download/v0.1.0-kyonime.1/KYONIME.apk
+
+## Stage 2 checklist
+
+| Item | Status |
+|---|---|
+| Bauhaus strokes on shared components: covers (`MangaCover`), cards (`SectionCard`), filled buttons, pills, top app bar divider, navigation bar border | Done |
+| Appearance screen cleaned: theme mode (system/light/dark) only, palette locked to Bauhaus, custom/cover-based/AMOLED pickers hidden | Done |
+| Jost + 0 dp shapes + Bauhaus palette across library, browse, latest, search, history, detail, settings, about, player surfaces (via Material theme) | Done |
+| OAuth scheme `anikku://` and repo extension signature kept intact | Done |
+| Dedicated per-screen redesign (hero layouts, custom episode list/player control chrome) | Not in Stage 2 — follow-up polish |
+| Release keystore: PKCS12 RSA-4096, alias `kyonime`, valid 25 years, stored outside repo, GitHub Actions secrets set | Done |
+| Password file `kyonime-keystore-password.txt` for vault handoff | Ready in workspace (outside repo) |
+| Release workflow builds signed APK, `.sha256`, publishes Latest release | Done |
