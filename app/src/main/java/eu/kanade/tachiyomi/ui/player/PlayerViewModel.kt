@@ -90,7 +90,6 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -2016,7 +2015,9 @@ class PlayerViewModel @JvmOverloads constructor(
             val source = currentSource.value
             val success = try {
                 loadVideo(source, video, hosterIndex, videoIndex)
-            } catch (e: ExceptionWithStringResource) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 kyonimeReportPlaybackFailure(e)
                 false
             }
@@ -2693,7 +2694,6 @@ class PlayerViewModel @JvmOverloads constructor(
             episodeTitle = _currentEpisode.value?.name,
             animeTitle = _currentAnime.value?.title,
         )
-        eventChannel.send(Event.SetVideoLoadError(error))
     }
 
     fun dismissKyonimePlaybackFailure() {
@@ -2740,7 +2740,7 @@ class PlayerViewModel @JvmOverloads constructor(
                 if (hoster !is HosterState.Ready) return@flatMapIndexed emptyList<Pair<Int, Int>>()
                 hoster.videoList.indices.mapNotNull { videoIndex ->
                     if (hosterIndex == failedHoster && videoIndex == failedVideo) return@mapNotNull null
-                    if (hoster.videoState.getOrNull(videoIndex) == Video.State.Error) return@mapNotNull null
+                    if (hoster.videoState.getOrNull(videoIndex) is Video.State.Error) return@mapNotNull null
                     hosterIndex to videoIndex
                 }
             }
