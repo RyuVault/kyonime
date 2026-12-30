@@ -29,7 +29,7 @@ android {
         applicationId = "app.kyonime.anime"
 
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.1.0-kyonime.1"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")
@@ -40,6 +40,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("KYONIME_KEYSTORE_PATH") ?: return@create
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("KYONIME_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KYONIME_KEY_ALIAS") ?: "kyonime"
+            keyPassword = System.getenv("KYONIME_KEY_PASSWORD") ?: storePassword
+        }
+    }
+
     buildTypes {
         val debug by getting {
             applicationIdSuffix = ".dev"
@@ -47,6 +57,7 @@ android {
             isPseudoLocalesEnabled = true
         }
         val release by getting {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = Config.enableCodeShrink
             isShrinkResources = Config.enableCodeShrink
 

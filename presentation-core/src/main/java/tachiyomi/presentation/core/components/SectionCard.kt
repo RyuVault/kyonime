@@ -3,6 +3,7 @@ package tachiyomi.presentation.core.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.material3.ElevatedCard
@@ -30,6 +31,7 @@ fun LazyItemScope.SectionCard(
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
+            .border(BauhausStroke, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.extraLarge)
             .padding(
                 horizontal = MaterialTheme.padding.medium,
                 vertical = MaterialTheme.padding.small,

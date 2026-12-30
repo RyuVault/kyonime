@@ -12,9 +12,11 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.BauhausStroke as BauhausTopStroke
 
 /**
  * M3 Navbar with no horizontal spacer
@@ -34,7 +36,7 @@ fun NavigationBar(
         color = containerColor,
         contentColor = contentColor,
         tonalElevation = tonalElevation,
-        modifier = modifier,
+        modifier = modifier.border(BauhausTopStroke, MaterialTheme.colorScheme.outline),
     ) {
         Row(
             modifier = Modifier

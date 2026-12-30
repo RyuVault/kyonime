@@ -5,6 +5,7 @@ package eu.kanade.presentation.manga.components
 import androidx.annotation.ColorInt
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -82,6 +83,7 @@ enum class MangaCover(val ratio: Float) {
         val modifierColored = modifier
             .aspectRatio(ratio)
             .clip(shape)
+            .border(width = 2.dp, color = MaterialTheme.colorScheme.outline, shape = shape)
             // KMK -->
             .alpha(if (succeed) alpha else 1f)
             .background(bgColor ?: CoverPlaceholderColor)
