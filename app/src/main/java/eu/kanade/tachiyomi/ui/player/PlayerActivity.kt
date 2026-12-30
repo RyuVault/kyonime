@@ -266,11 +266,11 @@ class PlayerActivity : BaseActivity() {
         setupPlayerMPV()
         setupPlayerAudio()
         // KYONIME: mute releases audio focus, unmute asks for it back.
-        lifecycleScope.launch {
-            viewModel.isMuted.collect { muted ->
+        viewModel.isMuted
+            .onEach { muted ->
                 if (muted) abandonAudioFocus() else requestAudioFocusForPlayback()
             }
-        }
+            .launchIn(lifecycleScope)
         setupMediaSession()
         setupPlayerOrientation()
 
