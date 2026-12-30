@@ -199,3 +199,74 @@ Download: https://github.com/RyuVault/kyonime/releases/download/v0.1.0-kyonime.2
 | Push ke `main` via REST API | Done |
 | CI debug hijau | Done |
 | Tag + Release `v0.1.0-kyonime.2` (signed, Latest) | Done |
+
+---
+
+# Stage 4 — fix crash daftar repo extension (adaptive icon)
+
+Last updated: 2026-12-30 (WIB)
+
+## Laporan
+
+Ryo memasang repo extension `https://raw.githubusercontent.com/yuzono/anime-repo/repo/index.min.json` di `0.1.0-kyonime.2`; layar repo extension langsung crash. Dua entri identik di `kyonime_crash_logs.txt` (Infinix X676C, Android 12 / API 31).
+
+## Diagnosis
+
+| Item | Hasil |
+|---|---|
+| Exception | `java.lang.ClassCastException: android.graphics.drawable.AdaptiveIconDrawable cannot be cast to android.graphics.drawable.BitmapDrawable` di `ImageBitmap.imageResource` |
+| Lokasi | `ExtensionReposContent.kt` → `ExtensionRepoListItem` (`Image(bitmap = ImageBitmap.imageResource(id = resId))`) |
+| Pemicu | `repo.json` Yūzōnō memakai `signingKeyFingerprint = cbec121a…c45905` = `ANIKKU_SIGNATURE`; `repoResId` memetakan ke `R.mipmap.ic_launcher` |
+| Akar masalah | Rebrand Stage 1 mengganti `R.mipmap.anikku` (bitmap) dengan `R.mipmap.ic_launcher` yang sejak upstream berupa adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml`); `ImageBitmap.imageResource` hanya menerima `BitmapDrawable`, jadi di API 26+ selalu gagal cast |
+| Repo extension | Valid: `repo.json` (`meta`) diterima `ExtensionRepoService`, `index.min.json` array 267 entri berkey Aniyomi (`apk, code, lang, name, nsfw, pkg, sources, torrent, version`), regex URL cocok. Bukan masalah jaringan/format |
+| Sifat | Bug aplikasi (regresi rebrand) |
+
+## Perubahan
+
+| File | Isi |
+|---|---|
+| `ExtensionReposContent.kt` | ikon repo dimuat via `rememberResourceBitmapPainter` (`Drawable.toBitmap`), aman untuk bitmap/vector/adaptive; `ANIKKU_SIGNATURE` → `R.drawable.ic_kyonime_repo` |
+| `app/src/main/res/drawable-nodpi/ic_kyonime_repo.png` | ikon bitmap 192×192 khusus repo bersignature Anikku (warisan launcher PNG) |
+| `app/build.gradle.kts` | `versionCode 3`, `versionName "0.1.0-kyonime.3"` |
+
+## Commits on `main`
+
+| Commit | Message |
+|---|---|
+| `0455cd57d316037bdefec6e282dbb6396dba1d18` | fix(kyonime): crash daftar repo extension saat repo pakai signature Anikku |
+| commit log ini | docs: build log Stage 4 |
+
+Pushed via GitHub REST API (blobs → tree → commit → PATCH ref `main`).
+
+## CI (debug, secretless)
+
+| Run | Commit | Result |
+|---|---|---|
+| [52729715513](https://github.com/RyuVault/kyonime/actions/runs/52729715513) | `0455cd57` | **success** — `:app:assembleDebug` |
+
+## Release run
+
+| Run | Ref | Result |
+|---|---|---|
+| [52730508133](https://github.com/RyuVault/kyonime/actions/runs/52730508133) | `v0.1.0-kyonime.3` | **success** — signed release, apksigner verify passed, GitHub Release published non-prerelease (Latest) |
+
+## Release assets
+
+| Asset | Size | SHA-256 |
+|---|---|---|
+| `KYONIME.apk` | 262,081,316 bytes | `1f907f020beb180ce632ff1774a166b45af24818a6e9ed0261a16be0c480c193` |
+| `KYONIME.apk.sha256` | 78 bytes | isi file `1f907f02…80c193  KYONIME.apk`, cocok dengan asset digest GitHub |
+
+Release: https://github.com/RyuVault/kyonime/releases/tag/v0.1.0-kyonime.3
+Download: https://github.com/RyuVault/kyonime/releases/download/v0.1.0-kyonime.3/KYONIME.apk
+
+## Stage 4 checklist
+
+| Item | Status |
+|---|---|
+| Log crash dibaca tuntas + akar masalah terkonfirmasi | Done |
+| Format `index.min.json` + `repo.json` yuzono dicek terhadap kode KYONIME | Done — valid |
+| Fix ikon repo (bitmap + loader aman) | Done |
+| Versi 3 / `0.1.0-kyonime.3` | Done |
+| Tag + Release signed (Latest) | Done |
+| Verifikasi aset + sha256 | Done |
