@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      KYONIME_KEYSTORE_PATH: ${{ runner.temp }}/kyonime-release.p12
+      KYONIME_KEYSTORE_PATH: /home/runner/work/kyonime-release-keystore.p12
       KYONIME_KEYSTORE_PASSWORD: ${{ secrets.KYONIME_KEYSTORE_PASSWORD }}
       KYONIME_KEY_ALIAS: ${{ secrets.KYONIME_KEY_ALIAS }}
       KYONIME_KEY_PASSWORD: ${{ secrets.KYONIME_KEY_PASSWORD }}
