@@ -270,3 +270,82 @@ Download: https://github.com/RyuVault/kyonime/releases/download/v0.1.0-kyonime.3
 | Versi 3 / `0.1.0-kyonime.3` | Done |
 | Tag + Release signed (Latest) | Done |
 | Verifikasi aset + sha256 | Done |
+
+---
+
+# Stage 5 — mute KYONIME tidak membisukan app lain (audio focus)
+
+Last updated: 2026-12-30 (WIB)
+
+## Laporan
+
+Ryo minta saat video KYONIME dimute, suara app lain (TikTok/musik) tetap kedengaran dan KYONIME tetap senyap tanpa pause mendadak.
+
+## Temuan kode player
+
+| Item | Hasil |
+|---|---|
+| Player | libmpv (`MPV`), bukan ExoPlayer/Media3; tidak ada `setAudioAttributes` di Media3 |
+| Audio focus | `AudioFocusRequestCompat` (`AUDIOFOCUS_GAIN`, USAGE_MEDIA / CONTENT_TYPE_MUSIC) di `PlayerActivity.setupPlayerAudio()`, diminta sekali saat player dibuka dan hanya dilepas di `onDestroy` |
+| Listener | `AUDIOFOCUS_LOSS` / `LOSS_TRANSIENT` → `viewModel.pause()` + `restoreAudioFocus` unpause saat `GAIN`; `CAN_DUCK` → MPV volume ×0.5 |
+| Volume/mute | `PlayerViewModel.changeVolumeTo()` → `AudioManager.setVolume()` = `setStreamVolume(STREAM_MUSIC, v, 0)`. Volume 0 berarti seluruh stream media HP ikut 0, jadi TikTok ikut hening; tidak ada state mute khusus |
+| Akar masalah | Mute = system stream 0 (membisukan semua app) dan KYONIME tetap pegang audio focus, jadi saat app lain bunyi KYONIME kena `AUDIOFOCUS_LOSS` lalu pause |
+
+## Perubahan
+
+| File | Isi |
+|---|---|
+| `PlayerViewModel.kt` | `isMuted` StateFlow; `changeVolumeTo(0)` → `mutePlayback()` set MPV `volume=0` (STREAM_MUSIC dibiarkan, kalau kebetulan 0 diangkat ke volume terakhir), simpan `lastAudibleVolume` + `mpvVolumeBeforeMute`; `changeVolumeTo(>0)` → `unmutePlaybackIfNeeded()` pulihkan MPV volume lalu set stream; `changeVolumeBy` saat muted: naik = unmute ke volume terakhir, turun = no-op. Video tetap jalan karena hanya volume MPV yang 0 |
+| `PlayerActivity.kt` | `requestAudioFocusForPlayback()` hanya jalan bila pref nyala, tidak muted, dan belum ada request; `abandonAudioFocus()` dipanggil saat `isMuted` jadi true; `viewModel.isMuted.onEach { muted -> abandon / request }.launchIn(lifecycleScope)`; `onResume` tidak menimpa slider jadi 0/volume stream dan tidak mengubah MPV volume saat muted; listener `LOSS` tetap pause saat tidak muted |
+| `AudioPreferences.kt` | Pref `pref_player_audio_focus` default `true` (`audioFocus()`) |
+| `PlayerSettingsAudioScreen.kt` | Switch **Pakai audio focus** di Settings > Pemutar > Audio dengan subtitle perilaku mute |
+| `PlayerControls.kt` | Label boost netral (mpvVolume 100) saat volume player 0 |
+| `app/build.gradle.kts` | `versionCode = 4`, `versionName = "0.1.0-kyonime.4"` |
+
+Tidak ada request audio focus yang dibangun saat muted, jadi audio attributes KYONIME tidak meminta fokus; app lain bebas ambil fokus. Saat unmute, `AUDIOFOCUS_GAIN` diminta lagi.
+
+## Commits on `main`
+
+| Commit | Message |
+|---|---|
+| `bb67043b8df82d956adf0b53396c8b217f3aa4cf` | feat(kyonime): mute lepas audio focus ke app lain + opsi Pakai audio focus (0.1.0-kyonime.4) |
+| `8127f613b2e1695be5b4002fa1ce727365a56e59` | refactor(kyonime): observe mute lewat onEach/launchIn, tanpa import baru |
+| commit log ini | docs: build log Stage 5 |
+
+Pushed via GitHub REST API (blobs → tree → commit → PATCH ref `main`).
+
+## CI (debug, secretless)
+
+| Run | Commit | Result |
+|---|---|---|
+| [52749791490](https://github.com/RyuVault/kyonime/actions/runs/52749791490) | `8127f613` | **success** — `:app:assembleDebug` (5m15s) |
+
+Catatan: run CI untuk commit `bb67043b` dibatalkan sendiri setelah commit refactor di atas masuk.
+
+## Release run
+
+| Run | Ref | Result |
+|---|---|---|
+| [52750773226](https://github.com/RyuVault/kyonime/actions/runs/52750773226) | `v0.1.0-kyonime.4` | **success** — signed release, apksigner verify passed, GitHub Release published non-prerelease (Latest) |
+
+## Release assets
+
+| Asset | Size | SHA-256 |
+|---|---|---|
+| `KYONIME.apk` | 262,081,316 bytes | `40215e75bae301f8dffb155dd7ffc2931262c707d959b89c09046368075bcee4` |
+| `KYONIME.apk.sha256` | 78 bytes | isi file `40215e75…75bcee4  KYONIME.apk`, cocok dengan asset digest GitHub |
+
+Release: https://github.com/RyuVault/kyonime/releases/tag/v0.1.0-kyonime.4
+Download: https://github.com/RyuVault/kyonime/releases/download/v0.1.0-kyonime.4/KYONIME.apk
+
+## Stage 5 checklist
+
+| Item | Status |
+|---|---|
+| Mute tidak menyetel STREAM_MUSIC ke 0 | Done — hanya MPV volume 0 |
+| Mute melepas audio focus (tidak minta lagi sampai unmute) | Done |
+| Unmute minta fokus lagi + MPV volume pulih | Done |
+| Video tetap jalan saat muted, pause-on-focus-loss unmuted tetap ada | Done |
+| Opsi Settings > Pemutar > Audio: "Pakai audio focus" (default nyala) | Done |
+| Versi 4 / `0.1.0-kyonime.4`, tag + Release signed (Latest) | Done |
+| Verifikasi CI hijau + digest aset | Done |
