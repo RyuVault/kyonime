@@ -13,6 +13,9 @@ class AudioPreferences(
     fun audioChannels() = preferenceStore.getEnum("pref_audio_config", AudioChannels.AutoSafe)
     fun volumeBoostCap() = preferenceStore.getInt("pref_audio_volume_boost_cap", 30)
 
+    // KYONIME: request audio focus while audible; muted playback always releases it.
+    fun audioFocus() = preferenceStore.getBoolean("pref_player_audio_focus", true)
+
     // Non-preferences
 
     fun audioDelay() = preferenceStore.getInt("pref_audio_delay", 0)

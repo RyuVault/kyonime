@@ -29,12 +29,19 @@ object PlayerSettingsAudioScreen : SearchableSettings {
         val audioPreferences = remember { Injekt.get<AudioPreferences>() }
 
         val prefLangs = audioPreferences.preferredAudioLanguages()
+        val audioFocus = audioPreferences.audioFocus()
         val pitchCorrection = audioPreferences.enablePitchCorrection()
         val audioChannels = audioPreferences.audioChannels()
         val boostCapPref = audioPreferences.volumeBoostCap()
         val boostCap by boostCapPref.collectAsState()
 
         return listOf(
+            // KYONIME: default on still follows Ryo's request, since mute releases focus either way.
+            Preference.PreferenceItem.SwitchPreference(
+                audioFocus,
+                title = "Pakai audio focus",
+                subtitle = "Saat KYONIME dimute, fokus audio dilepas supaya suara app lain (TikTok/musik) tetap jalan. Matikan kalau KYONIME tidak boleh meminta fokus audio sama sekali.",
+            ),
             Preference.PreferenceItem.EditTextInfoPreference(
                 preference = prefLangs,
                 title = stringResource(AYMR.strings.pref_player_audio_lang),

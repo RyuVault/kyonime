@@ -303,6 +303,16 @@ class PlayerViewModel @JvmOverloads constructor(
     val duration by mpv.propFlow<Int>("duration").collectAsState(viewModelScope)
 
     val currentVolume = MutableStateFlow(audioManager.getVolume())
+
+    // KYONIME -->
+    // App-level mute: volume 0 on the player means MPV volume 0 + no audio focus,
+    // never the device media stream at 0, so other apps (TikTok/music) stay audible.
+    private val _isMuted = MutableStateFlow(audioManager.getVolume() == 0)
+    val isMuted = _isMuted.asStateFlow()
+    private var lastAudibleVolume: Int = audioManager.getVolume().coerceAtLeast(1)
+    private var mpvVolumeBeforeMute: Int = 100
+    // KYONIME <--
+
     private val volumeBoostCap by mpv.propFlow<Int>("volume-max").collectAsState(viewModelScope)
 
     val subtitleTracks = mpv.propFlow<MPVNode>("track-list")
@@ -1028,6 +1038,11 @@ class PlayerViewModel @JvmOverloads constructor(
 
     val maxVolume = audioManager.getMaxVolume()
     fun changeVolumeBy(change: Int) {
+        // KYONIME: while muted, volume up restores the last audible level; down does nothing.
+        if (_isMuted.value) {
+            if (change > 0) changeVolumeTo(lastAudibleVolume.coerceIn(1, maxVolume))
+            return
+        }
         val mpvVolume = mpv.getPropertyInt("volume")
         if ((volumeBoostCap ?: audioPreferences.volumeBoostCap().get()) > 0 && currentVolume.value == maxVolume) {
             if (mpvVolume == 100 && change < 0) changeVolumeTo(currentVolume.value + change)
@@ -1045,8 +1060,33 @@ class PlayerViewModel @JvmOverloads constructor(
 
     fun changeVolumeTo(volume: Int) {
         val newVolume = volume.coerceIn(0..maxVolume)
-        audioManager.setVolume(newVolume)
+        if (newVolume == 0) {
+            mutePlayback()
+        } else {
+            unmutePlaybackIfNeeded()
+            audioManager.setVolume(newVolume)
+            lastAudibleVolume = newVolume
+        }
         currentVolume.update { newVolume }
+    }
+
+    /** KYONIME: player-only mute, leaves STREAM_MUSIC untouched and keeps the video running. */
+    private fun mutePlayback() {
+        if (_isMuted.value) return
+        // If the stream itself sat at 0 before this, lift it to the last audible level so
+        // other apps can be heard; otherwise keep it exactly where the user left it.
+        if (audioManager.getVolume() == 0) audioManager.setVolume(lastAudibleVolume.coerceIn(1, maxVolume))
+        val mpvVolume = mpv.getPropertyInt("volume")
+        if (mpvVolume != null && mpvVolume > 0) mpvVolumeBeforeMute = mpvVolume
+        mpv.setPropertyInt("volume", 0)
+        _isMuted.value = true
+    }
+
+    /** KYONIME: restore MPV volume; audio focus is requested again by the attached player activity. */
+    private fun unmutePlaybackIfNeeded() {
+        if (!_isMuted.value) return
+        mpv.setPropertyInt("volume", mpvVolumeBeforeMute.coerceAtLeast(1))
+        _isMuted.value = false
     }
 
     fun changeMPVVolumeTo(volume: Int) {

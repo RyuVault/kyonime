@@ -309,7 +309,8 @@ fun PlayerControls(
                     val displayVolumeAsPercentage by playerPreferences.displayVolPer().collectAsState()
                     VolumeSlider(
                         volume = volume,
-                        mpvVolume = mpvVolume ?: 100,
+                        // KYONIME: MPV volume is 0 while app-muted; keep the boost label neutral.
+                        mpvVolume = if (volume == 0) 100 else mpvVolume ?: 100,
                         range = 0..viewModel.maxVolume,
                         boostRange = if (boostCap > 0) 0..audioPreferences.volumeBoostCap().get() else null,
                         displayAsPercentage = displayVolumeAsPercentage,

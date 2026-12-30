@@ -265,6 +265,12 @@ class PlayerActivity : BaseActivity() {
 
         setupPlayerMPV()
         setupPlayerAudio()
+        // KYONIME: mute releases audio focus, unmute asks for it back.
+        lifecycleScope.launch {
+            viewModel.isMuted.collect { muted ->
+                if (muted) abandonAudioFocus() else requestAudioFocusForPlayback()
+            }
+        }
         setupMediaSession()
         setupPlayerOrientation()
 
@@ -601,19 +607,36 @@ class PlayerActivity : BaseActivity() {
     private fun setupPlayerAudio() {
         with(audioPreferences) {
             audioChannels().get().let { mpv.setPropertyString(it.property, it.value) }
-
-            val request = AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN).also {
-                it.setAudioAttributes(
-                    AudioAttributesCompat.Builder().setUsage(AudioAttributesCompat.USAGE_MEDIA)
-                        .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC).build(),
-                )
-                it.setOnAudioFocusChangeListener(audioFocusChangeListener)
-            }.build()
-            AudioManagerCompat.requestAudioFocus(audioManager, request).let {
-                if (it == AudioManager.AUDIOFOCUS_REQUEST_FAILED) return@let
-                audioFocusRequest = request
-            }
         }
+        requestAudioFocusForPlayback()
+    }
+
+    /**
+     * KYONIME: request AUDIOFOCUS_GAIN only while the player has sound and the
+     * "Pakai audio focus" preference is on. A muted player never builds a request,
+     * so its audio attributes never ask for focus.
+     */
+    private fun requestAudioFocusForPlayback() {
+        if (!audioPreferences.audioFocus().get()) return
+        if (viewModel.isMuted.value) return
+        if (audioFocusRequest != null) return
+        val request = AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN).also {
+            it.setAudioAttributes(
+                AudioAttributesCompat.Builder().setUsage(AudioAttributesCompat.USAGE_MEDIA)
+                    .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC).build(),
+            )
+            it.setOnAudioFocusChangeListener(audioFocusChangeListener)
+        }.build()
+        val result = AudioManagerCompat.requestAudioFocus(audioManager, request)
+        if (result != AudioManager.AUDIOFOCUS_REQUEST_FAILED) audioFocusRequest = request
+    }
+
+    /** KYONIME: hand audio focus back so TikTok/music keeps playing while KYONIME stays muted. */
+    private fun abandonAudioFocus() {
+        audioFocusRequest?.let {
+            AudioManagerCompat.abandonAudioFocusRequest(audioManager, it)
+        }
+        audioFocusRequest = null
     }
 
     private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener {
@@ -667,9 +690,13 @@ class PlayerActivity : BaseActivity() {
         player.isExiting = false
         super.onResume()
 
-        viewModel.currentVolume.update {
-            audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).also {
-                if (it < viewModel.maxVolume) viewModel.changeMPVVolumeTo(100)
+        // KYONIME: keep showing 0 while app-muted; don't let the stream level reset the slider
+        // or re-arm MPV volume behind the mute state.
+        if (!viewModel.isMuted.value) {
+            viewModel.currentVolume.update {
+                audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).also {
+                    if (it < viewModel.maxVolume) viewModel.changeMPVVolumeTo(100)
+                }
             }
         }
     }
