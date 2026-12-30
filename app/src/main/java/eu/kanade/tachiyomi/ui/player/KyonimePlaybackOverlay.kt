@@ -31,11 +31,15 @@ import eu.kanade.presentation.components.KyonimeCream
 import eu.kanade.presentation.components.KyonimeInk
 import eu.kanade.presentation.components.KyonimeRed
 import eu.kanade.presentation.components.KyonimeYellow
-import eu.kanade.tachiyomi.ui.player.controls.components.HosterState
+import eu.kanade.tachiyomi.ui.player.controls.components.sheets.HosterState
 import eu.kanade.tachiyomi.ui.player.loader.HosterLoader
 import tachiyomi.presentation.core.components.BauhausStroke
 import tachiyomi.presentation.core.i18n.stringResource
 import java.io.File
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -53,10 +57,15 @@ fun KyonimePlaybackOverlay(
     val hosterState by viewModel.hosterState.collectAsState()
     val context = LocalContext.current
     val current = failure ?: return
-    val message = if (current.error is PlayerViewModel.ExceptionWithStringResource) {
-        stringResource(current.error.stringResource)
-    } else {
-        current.error.message ?: current.error.toString()
+    val message = when (val error = current.error) {
+        is PlayerViewModel.ExceptionWithStringResource -> stringResource(error.stringResource)
+        is UnknownHostException, is ConnectException ->
+            "Server tidak bisa dihubungi. Periksa koneksi internet, lalu tekan Coba Lagi."
+        is SocketTimeoutException ->
+            "Server terlalu lama merespons. Coba Lagi, atau Pindah Mirror ke hoster lain."
+        is SSLException ->
+            "Koneksi ke server ditolak (sertifikat). Coba Pindah Mirror ke hoster lain."
+        else -> error.message?.takeIf { it.isNotBlank() } ?: error.javaClass.simpleName
     }
     val hostLine = listOfNotNull(
         current.hosterName?.takeIf { it.isNotBlank() }?.let { "HOSTER: $it" },
@@ -193,15 +202,15 @@ object KyonimePlaybackReport {
         appendLine("Hoster     : ${failure.hosterName ?: "-"}")
         appendLine("Video      : ${failure.videoTitle ?: "-"}")
         appendLine("URL video  : ${failure.videoUrl ?: "-"}")
-        appendLine("Error      : ${failure.error.javaClass.name}")
+        appendLine("Error      : ${failure.error::class.java.name}")
         appendLine("Pesan      : $message")
         appendLine()
         appendLine("DAFTAR HOSTER")
         hosterState.forEachIndexed { index, hoster ->
-            appendLine("[$index] ${hoster.name} — ${hoster.javaClass.simpleName}")
+            appendLine("[$index] ${hoster.name} — ${hoster::class.simpleName}")
             if (hoster is HosterState.Ready) {
                 hoster.videoList.forEachIndexed { videoIndex, video ->
-                    val state = hoster.videoState.getOrNull(videoIndex)?.javaClass?.simpleName ?: "-"
+                    val state = hoster.videoState.getOrNull(videoIndex)?.let { it::class.simpleName } ?: "-"
                     appendLine("    ${video.videoTitle.ifBlank { "-" }} | $state | ${video.videoUrl}")
                 }
             }

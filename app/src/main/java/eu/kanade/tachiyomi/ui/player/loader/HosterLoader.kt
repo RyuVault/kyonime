@@ -168,7 +168,15 @@ class HosterLoader {
                 video
             }
 
-            return resolvedVideo?.copy(initialized = true)
+            // KYONIME -->
+            val candidate = resolvedVideo?.copy(initialized = true)
+            if (candidate != null && candidate.videoUrl.isNotEmpty() && candidate.videoUrl != "null") {
+                return candidate
+            }
+            // The extension gave nothing usable: try the bundled per-host resolver on the
+            // original (uninitialized) video, which still carries the hoster page URL.
+            return KyonimeHostFallback.resolve(video)
+            // KYONIME <--
         }
     }
 }
