@@ -26,12 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.util.rememberResourceBitmapPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlinx.collections.immutable.ImmutableSet
@@ -105,7 +104,7 @@ private fun ExtensionRepoListItem(
         ) {
             val resId = repoResId(repo.signingKeyFingerprint)
             Image(
-                bitmap = ImageBitmap.imageResource(id = resId),
+                painter = rememberResourceBitmapPainter(id = resId),
                 contentDescription = null,
                 alpha = if (isDisabled) 0.4f else 1f,
                 modifier = Modifier
@@ -182,7 +181,8 @@ private fun ExtensionRepoListItem(
 
 // KMK -->
 fun repoResId(signKey: String) = when (signKey) {
-    ANIKKU_SIGNATURE -> R.mipmap.ic_launcher
+    // Kyonime: bitmap-only icon; R.mipmap.ic_launcher is adaptive (API 26+) and not a BitmapDrawable
+    ANIKKU_SIGNATURE -> R.drawable.ic_kyonime_repo
     REPO_SIGNATURE -> R.mipmap.repo
     else -> R.mipmap.extension
 }
