@@ -121,3 +121,48 @@ Download: https://github.com/RyuVault/kyonime/releases/download/v0.1.0-kyonime.1
 | Release keystore: PKCS12 RSA-4096, alias `kyonime`, valid 25 years, stored outside repo, GitHub Actions secrets set | Done |
 | Password file `kyonime-keystore-password.txt` for vault handoff | Ready in workspace (outside repo) |
 | Release workflow builds signed APK, `.sha256`, publishes Latest release | Done |
+
+---
+
+# Stage 3 — polish: hero Bauhaus, chrome player, overlay error + fallback hoster
+
+Last updated: 2026-12-30 (WIB)
+
+## Version & tag
+
+| Item | Value |
+|---|---|
+| Version | `versionName = "0.1.0-kyonime.2"`, `versionCode = 2` |
+| Tag | `v0.1.0-kyonime.2` → commit `c134c21962bcd7e89a20d79a4754da7d569f334d` |
+
+## Commits on `main`
+
+| Commit | Message |
+|---|---|
+| `fb90f598530e45ce6c249acccba8b41c283de161` | feat(kyonime): Bauhaus hero per screen, player chrome, playback error overlay with retry/mirror/report (`0.1.0-kyonime.2`) |
+| `e03bb764865ad54bde5f3f02df3035990f3ccfd0` | fix(kyonime): compile errors (imports, HosterState) + host fallback resolver, clearer playback errors |
+| `c134c21962bcd7e89a20d79a4754da7d569f334d` | fix(kyonime): resolve CancellationException import clash, non-suspend report, Video.State.Error type check |
+
+Pushed through the GitHub REST API (blobs → tree on existing `main` tree → commit → PATCH ref); local HTTPS git push stayed blocked.
+
+## CI (debug, secretless)
+
+| Run | Commit | Result |
+|---|---|---|
+| [52688743944](https://github.com/RyuVault/kyonime/actions/runs/52688743944) | `fb90f598` | failure — missing imports (`dp`, `Modifier`), wrong `HosterState` package |
+| [52689165483](https://github.com/RyuVault/kyonime/actions/runs/52689165483) | `e03bb764` | failure — `CancellationException` double import, `send()` called from non-suspend helper, `Video.State.Error` used as value |
+| [52689699885](https://github.com/RyuVault/kyonime/actions/runs/52689699885) | `c134c219` | **success** — `:app:assembleDebug` |
+
+## Stage 3 changes
+
+| Item | Status |
+|---|---|
+| Hero Bauhaus di 7 layar: Library, Browse/Sumber, GlobalSearch, Updates, History, detail anime, daftar episode | Done — `presentation/components/KyonimeBauhaus.kt` |
+| Chrome player: tombol persegi berbingkai, play/pause blok merah 96 dp, seek bar palet, timer gelap berbingkai kuning | Done — `ControlsButton`, `MiddlePlayerControls`, `SeekBar` |
+| Overlay error pemutaran: nama hoster/sumber + judul episode, tombol **Coba Lagi** (retry video), **Pindah Mirror** (video lain di hoster Ready lalu reload hoster Error/Idle), **Simpan Laporan**, **Tutup** | Done — `ui/player/KyonimePlaybackOverlay.kt` |
+| Laporan pemutaran lokal: waktu, anime/episode, sumber, hoster, judul+URL video, kelas+pesan error, snapshot daftar hoster dan status tiap video → `Android/data/app.kyonime.anime/files/kyonime-laporan/pemutaran-<timestamp>.txt` + `pemutaran-terbaru.txt` | Done — `KyonimePlaybackReport` |
+| Pesan error lebih jelas: UnknownHost/Connect, SocketTimeout, SSL, string resource dari extension | Done — mapping di overlay |
+| Fallback extractor per host: mp4upload, voe.sx, dood/dsvplay/mp4cache, streamtape; cari URL `.m3u8`/`.mp4` di halaman embed pakai header extension | Done — `loader/KyonimeHostFallback.kt`, dipanggil dari `HosterLoader.getResolvedVideo` saat hasil extension null/`"null"` |
+| Activity tetap terbuka saat gagal mid-sesi (overlay yang menangani), `Event.SetVideoLoadError` hanya di-log | Done — `PlayerActivity` |
+
+Catatan fallback: hanya membaca URL yang memang sudah ada di halaman hoster (regex HLS/MP4); host di luar daftar atau halaman yang butuh JS tetap jatuh ke pesan "No available videos" + laporan.
