@@ -25,9 +25,9 @@
     <string name="channel_new_episodes">Aflevering updates</string>
     <string name="pref_category_connections">Verbindingen</string>
     <string name="pref_connections_summary">Discord, meer te komen..</string>
-    <string name="connections_info">Speciale diensten die uniek zijn voor Anikku en verbeteren van de manier waarop u de app gebruikt</string>
+    <string name="connections_info">Speciale diensten die uniek zijn voor KYONIME en verbeteren van de manier waarop u de app gebruikt</string>
     <string name="connections_discord">Onenigheid</string>
-    <string name="connections_discord_info">Deze Discord Service werkt met token loggen. Gebruik op eigen risico. Je token wordt lokaal opgeslagen en Anikku deelt het nergens anders</string>
+    <string name="connections_discord_info">Deze Discord Service werkt met token loggen. Gebruik op eigen risico. Je token wordt lokaal opgeslagen en KYONIME deelt het nergens anders</string>
     <string name="show_chapters_titles_title">Toon afleveringen titels</string>
     <string name="show_chapters_titles_subtitle">Toon de titel van de aflevering die je bekijkt</string>
     <string name="discord_accounts">Discord accounts</string>
@@ -231,7 +231,7 @@
     <string name="pref_sync_anime_on_add">Synchroniseer anime bij toevoegen aaan bibliotheek</string>
     <string name="pref_sync_anime_on_add_description">Automatisch metadata en afleveringenlijst van een nieuwe anime ophalen bij toevoegen aan de bibliotheek</string>
     <string name="discord_download_button_anime">Bekijk op %s</string>
-    <string name="discord_app_description_anime">Anikku - een app om anime te kijken</string>
+    <string name="discord_app_description_anime">KYONIME - een app om anime te kijken</string>
     <string name="show_episodes_titles_title">Toon Titel Afleveringen</string>
     <string name="show_episodes_titles_subtitle">Toon titel van de huidige aflevering</string>
     <string name="pref_discord_show_progress_summary_episode">Toon voortgang van de aflevering</string>

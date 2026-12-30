@@ -164,7 +164,7 @@
     <string name="pref_sync_anime_on_add">লাইব্রেরিতে যোগ করার সময় অ্যানিমে সিঙ্ক করুন</string>
     <string name="pref_sync_anime_on_add_description">লাইব্রেরিতে নতুন অ্যানিমে যোগ করার সময় স্বয়ংক্রিয়ভাবে মেটাডেটা এবং পর্বের তালিকা সংগ্রহ করে</string>
     <string name="discord_download_button_anime">%s-এ দেখুন</string>
-    <string name="discord_app_description_anime">Anikku - অ্যানিমে দেখার অ্যাপ</string>
+    <string name="discord_app_description_anime">KYONIME - অ্যানিমে দেখার অ্যাপ</string>
     <string name="show_episodes_titles_title">পর্বের শিরোনাম দেখান</string>
     <string name="show_episodes_titles_subtitle">আপনি যে পর্বটি দেখছেন তার শিরোনাম দেখান</string>
     <string name="pref_discord_show_progress_summary_episode">বর্তমান পর্বের অগ্রগতি দেখান</string>

@@ -131,7 +131,7 @@
     <string name="action_filter_unfinished_anime">Anime yang belum selesai</string>
     <string name="action_filter_unfinished_episode">Episode yang belum selesai</string>
     <string name="pref_sync_anime_on_add_description">Otomatis mengambil metadata dan list episode anime terbaru ketika menambahkan ke pustaka</string>
-    <string name="discord_app_description_anime">Anikku - aplikasi menonton anime</string>
+    <string name="discord_app_description_anime">KYONIME - aplikasi menonton anime</string>
     <string name="show_episodes_titles_title">Tampilkan judul episode</string>
     <string name="show_episodes_titles_subtitle">Tampilkan judul episode yang sedang kamu tonton</string>
     <string name="video">Vidio</string>

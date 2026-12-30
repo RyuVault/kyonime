@@ -6,11 +6,6 @@ import android.content.pm.PackageManager
 
 enum class AppIcon(val aliasName: String) {
     DEFAULT("eu.kanade.tachiyomi.ui.main.MainActivityDefault"),
-    ANIKUN1("eu.kanade.tachiyomi.ui.main.MainActivityAnikun1"),
-    ANIKUN2("eu.kanade.tachiyomi.ui.main.MainActivityAnikun2"),
-    ANIKUN3("eu.kanade.tachiyomi.ui.main.MainActivityAnikun3"),
-    ONIGIRI1("eu.kanade.tachiyomi.ui.main.MainActivityOnigiri1"),
-    ONIGIRI2("eu.kanade.tachiyomi.ui.main.MainActivityOnigiri2"),
 }
 
 fun setAppIcon(context: Context, appIcon: AppIcon) {

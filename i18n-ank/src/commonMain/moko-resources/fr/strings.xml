@@ -25,9 +25,9 @@
     <string name="channel_new_episodes">Mises à jour de l\'épisode</string>
     <string name="pref_category_connections">Connexions</string>
     <string name="pref_connections_summary">Discord, plus à venir.</string>
-    <string name="connections_info">Services spéciaux uniques à Anikku et améliorant la façon dont vous utilisez l\'application</string>
+    <string name="connections_info">Services spéciaux uniques à KYONIME et améliorant la façon dont vous utilisez l\'application</string>
     <string name="connections_discord">Discord.</string>
-    <string name="connections_discord_info">Ce service Discord fonctionne grâce à l\'enregistrement de jetons. Utilisez à vos propres risques. Votre jeton est stocké localement et Anikku ne le partage nulle part ailleurs</string>
+    <string name="connections_discord_info">Ce service Discord fonctionne grâce à l\'enregistrement de jetons. Utilisez à vos propres risques. Votre jeton est stocké localement et KYONIME ne le partage nulle part ailleurs</string>
     <string name="show_chapters_titles_title">Afficher les titres des épisodes</string>
     <string name="show_chapters_titles_subtitle">Afficher le titre de l\'épisode que vous regardez</string>
     <string name="discord_accounts">Comptes Discord</string>
@@ -235,7 +235,7 @@
     <string name="pref_sync_anime_on_add">Synchroniser les anime lors de leur ajout à la bibliothèque</string>
     <string name="pref_sync_anime_on_add_description">Récupère automatiquement les métadonnées et la liste des épisodes d\'un nouvel anime lors de son ajout à la bibliothèque</string>
     <string name="discord_download_button_anime">Avancement : %s</string>
-    <string name="discord_app_description_anime">Anikku - une application pour visionner des anime</string>
+    <string name="discord_app_description_anime">KYONIME - une application pour visionner des anime</string>
     <string name="show_episodes_titles_title">Afficher les titres des épisodes</string>
     <string name="show_episodes_titles_subtitle">Afficher le titre de l\'épisode que vous regardez</string>
     <string name="pref_discord_show_progress_summary_episode">Afficher la progression de l\'épisode en cours</string>

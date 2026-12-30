@@ -25,9 +25,9 @@
     <string name="channel_new_episodes">Episod uppdateringar</string>
     <string name="pref_category_connections">Anslutningar</string>
     <string name="pref_connections_summary">Discord, mer att komma..</string>
-    <string name="connections_info">Specialtjänster som är unika för Anikku och förbättrar hur du använder appen</string>
+    <string name="connections_info">Specialtjänster som är unika för KYONIME och förbättrar hur du använder appen</string>
     <string name="connections_discord">Discord</string>
-    <string name="connections_discord_info">Denna Discord-tjänst fungerar genom tokenloggning. Använd på egen risk. Din token lagras lokalt och Anikku delar den inte någon annanstans</string>
+    <string name="connections_discord_info">Denna Discord-tjänst fungerar genom tokenloggning. Använd på egen risk. Din token lagras lokalt och KYONIME delar den inte någon annanstans</string>
     <string name="show_chapters_titles_title">Visa avsnittsrubriker</string>
     <string name="show_chapters_titles_subtitle">Visa titeln på avsnittet du tittar på</string>
     <string name="discord_accounts">Discord-konton</string>
@@ -228,7 +228,7 @@
     <string name="download_merged_anime_entry">Växla hämtning av nya avsnitt</string>
     <string name="download_merged_anime_entry_desc">Aktiverar eller inaktiverar hämtning av avsnitt för den här sammanslagna posten</string>
     <string name="discord_download_button_anime">Titta på %s</string>
-    <string name="discord_app_description_anime">Anikku – en app för att titta på anime</string>
+    <string name="discord_app_description_anime">KYONIME – en app för att titta på anime</string>
     <string name="show_episodes_titles_title">Visa avsnittstitlar</string>
     <string name="show_episodes_titles_subtitle">Visa titeln på avsnittet du tittar på</string>
     <string name="pref_discord_show_progress_summary_episode">Visa aktuellt avsnittsframsteg</string>

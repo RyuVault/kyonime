@@ -182,7 +182,7 @@ private fun ExtensionRepoListItem(
 
 // KMK -->
 fun repoResId(signKey: String) = when (signKey) {
-    ANIKKU_SIGNATURE -> R.mipmap.anikku
+    ANIKKU_SIGNATURE -> R.mipmap.ic_launcher
     REPO_SIGNATURE -> R.mipmap.repo
     else -> R.mipmap.extension
 }
@@ -191,7 +191,7 @@ fun repoResId(signKey: String) = when (signKey) {
 @Composable
 fun ExtensionReposContentPreview() {
     val repos = persistentSetOf(
-        ExtensionRepo("https://repo", "Anikku", "", "", ANIKKU_SIGNATURE),
+        ExtensionRepo("https://repo", "KYONIME", "", "", ANIKKU_SIGNATURE),
         ExtensionRepo("https://repo", "Repo", "", "", REPO_SIGNATURE),
         ExtensionRepo("https://repo", "Other", "", "", "key2"),
     )

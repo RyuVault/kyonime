@@ -31,7 +31,7 @@ class SyncPreferences(
     fun webDavPassword() = preferenceStore.getString(Preference.privateKey(WEBDAV_PASSWORD), "")
     // ANK <--
 
-    fun webDavFolder() = preferenceStore.getString("connection_webdav_folder", "anikku")
+    fun webDavFolder() = preferenceStore.getString("connection_webdav_folder", "kyonime")
     // KMK <--
 
     fun googleDriveAccessToken() = preferenceStore.getString(

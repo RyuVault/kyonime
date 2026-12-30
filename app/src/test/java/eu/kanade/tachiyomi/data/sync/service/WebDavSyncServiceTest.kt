@@ -36,7 +36,7 @@ class WebDavSyncServiceTest {
 
     private fun preferences(url: String, username: String, password: String) = mockk<SyncPreferences> {
         every { webDavUrl().get() } returns url
-        every { webDavFolder().get() } returns "anikku"
+        every { webDavFolder().get() } returns "kyonime"
         every { webDavUsername().get() } returns username
         every { webDavPassword().get() } returns password
     }

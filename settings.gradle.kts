@@ -45,7 +45,7 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "Anikku"
+rootProject.name = "KYONIME"
 include(":app")
 include(":core-metadata")
 include(":core:archive")

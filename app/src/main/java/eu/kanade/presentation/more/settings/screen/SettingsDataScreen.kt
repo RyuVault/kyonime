@@ -104,7 +104,7 @@ object SettingsDataScreen : SearchableSettings {
     private fun readResolve(): Any = SettingsDataScreen
 
     val restorePreferenceKeyString = MR.strings.label_backup
-    const val HELP_URL = "https://anikku-app.github.io/docs/faq/storage"
+    const val HELP_URL = "https://github.com/RyuVault/kyonime/docs/faq/storage"
 
     @ReadOnlyComposable
     @Composable
@@ -446,7 +446,7 @@ object SettingsDataScreen : SearchableSettings {
                 options = exportOptions,
                 onConfirm = { options ->
                     exportOptions = options
-                    saveFileLauncher.launch("anikku_library.csv")
+                    saveFileLauncher.launch("kyonime_library.csv")
                 },
                 onDismissRequest = { showDialog = false },
             )

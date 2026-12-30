@@ -42,7 +42,7 @@ object PlayerSettingsCustomButtonScreen : Screen() {
 
         CustomButtonScreen(
             state = successState,
-            onClickFAQ = { uriHandler.openUri("https://anikku-app.github.io/docs/guides/player-settings/custom-buttons") },
+            onClickFAQ = { uriHandler.openUri("https://github.com/RyuVault/kyonime/docs/guides/player-settings/custom-buttons") },
             onClickCreate = { screenModel.showDialog(CustomButtonDialog.Create) },
             onClickPrimary = { screenModel.togglePrimaryButton(it) },
             onClickEdit = { screenModel.showDialog(CustomButtonDialog.Edit(it)) },

@@ -344,7 +344,7 @@ fun WebViewScreenContent(
                                     .clip(MaterialTheme.shapes.small)
                                     .clickable {
                                         uriHandler.openUri(
-                                            "https://anikku-app.github.io/docs/guides/troubleshooting/#cloudflare",
+                                            "https://github.com/RyuVault/kyonime/docs/guides/troubleshooting/#cloudflare",
                                         )
                                     },
                             )
