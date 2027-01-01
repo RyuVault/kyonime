@@ -73,11 +73,11 @@ import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsDecoderScreen
-import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsEditorScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsGesturesScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsPlayerScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsSubtitleScreen
 import eu.kanade.presentation.more.settings.screen.player.custombutton.PlayerSettingsCustomButtonScreen
+import eu.kanade.presentation.more.settings.screen.player.editor.PlayerSettingsEditorScreen
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsScreen
@@ -106,6 +106,7 @@ object SettingsMainScreen : Screen() {
         val topBarState = rememberTopAppBarState()
         val selectedClass = if (twoPane) navigator.items.firstOrNull()?.let { it::class } else null
         var query by remember { mutableStateOf("") }
+        val groups = settingsGroups()
 
         Scaffold(
             topBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState),
@@ -141,7 +142,7 @@ object SettingsMainScreen : Screen() {
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                         )
                     }
-                    settingsGroups().forEach { group ->
+                    groups.forEach { group ->
                         val entries = group.entries
                         if (entries.isEmpty()) return@forEach
                         item(key = "kyonime-settings-group-${group.id}") {
@@ -161,7 +162,7 @@ object SettingsMainScreen : Screen() {
                     }
                     if (normalized.isNotEmpty()) {
                         item(key = "kyonime-settings-empty") {
-                            val hasAny = settingsGroups().any { group ->
+                            val hasAny = groups.any { group ->
                                 group.entries.any { it.searchText().contains(normalized) }
                             }
                             if (!hasAny) {
