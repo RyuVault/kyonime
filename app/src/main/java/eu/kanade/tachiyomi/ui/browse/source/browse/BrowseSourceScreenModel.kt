@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.data.cache.BackgroundCache
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.CatalogueSource
+import eu.kanade.tachiyomi.ui.search.KyonimeSearchHistory
 import eu.kanade.tachiyomi.source.getChapterList
 import eu.kanade.tachiyomi.source.getMangaDetails
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -324,6 +325,14 @@ open class BrowseSourceScreenModel(
         // KMK <--
 
         if (source !is CatalogueSource) return
+
+        // KMK-HIS -->
+        val historyQuery = query?.trim().orEmpty()
+        if (historyQuery.isNotEmpty()) {
+            KyonimeSearchHistory.add(historyQuery)
+        }
+        // KMK-HIS <--
+
         // SY -->
         if (filters != null && filters !== state.value.filters) {
             // KMK -->

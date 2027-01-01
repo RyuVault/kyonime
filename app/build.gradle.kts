@@ -28,8 +28,8 @@ android {
     defaultConfig {
         applicationId = "app.kyonime.anime"
 
-        versionCode = 5
-        versionName = "0.1.0-kyonime.5"
+        versionCode = 6
+        versionName = "0.1.0-kyonime.6"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")
