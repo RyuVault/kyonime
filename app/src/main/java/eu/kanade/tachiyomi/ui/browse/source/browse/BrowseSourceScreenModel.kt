@@ -264,7 +264,7 @@ open class BrowseSourceScreenModel(
         } else {
             libraryPreferences.portraitColumns()
         }.get()
-        return if (columns == 0) GridCells.Adaptive(128.dp) else GridCells.Fixed(columns)
+        return if (columns == 0) GridCells.Adaptive(168.dp) else GridCells.Fixed(columns)
     }
 
     // returns the number from the size slider

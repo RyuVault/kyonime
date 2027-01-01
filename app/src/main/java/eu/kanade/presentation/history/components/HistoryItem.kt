@@ -90,65 +90,31 @@ fun HistoryItem(
     ) {
         // KMK -->
         val mangaCover = history.coverData
-        val coverIsWide = coverRatio.floatValue <= RatioSwitchToPanorama
         val bgColor = mangaCover.dominantCoverColors?.first?.let { Color(it) }
         val onBgColor = mangaCover.dominantCoverColors?.second
         if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
-            MangaCoverHide.Book(
+            MangaCoverHide.Thumb(
                 modifier = Modifier.fillMaxHeight(),
                 bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { selected },
                 tint = onBgColor,
                 size = MangaCover.Size.Medium,
             )
         } else {
-            if (usePanoramaCover && coverIsWide) {
-                MangaCover.Panorama(
-                    modifier = Modifier.fillMaxHeight()
-                        // KMK -->
-                        .combinedClickable(
-                            onClick = onClickCover,
-                            onLongClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onLongClick()
-                            },
-                        ),
-                    // KMK <--
-                    data = mangaCover,
-                    // KMK -->
-                    bgColor = bgColor,
-                    tint = onBgColor,
-                    size = MangaCover.Size.Medium,
-                    onCoverLoaded = { _, result ->
-                        val image = result.result.image
-                        coverRatio.floatValue = image.height.toFloat() / image.width
-                    },
-                    // KMK <--
-                )
-            } else {
-                // KMK <--
-                MangaCover.Book(
-                    modifier = Modifier.fillMaxHeight()
-                        // KMK -->
-                        .combinedClickable(
-                            onClick = onClickCover,
-                            onLongClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onLongClick()
-                            },
-                        ),
-                    // KMK <--
-                    data = mangaCover,
-                    // KMK -->
-                    bgColor = bgColor,
-                    tint = onBgColor,
-                    size = MangaCover.Size.Medium,
-                    onCoverLoaded = { _, result ->
-                        val image = result.result.image
-                        coverRatio.floatValue = image.height.toFloat() / image.width
-                    },
-                    // KMK <--
-                )
-            }
+            MangaCover.Thumb(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .combinedClickable(
+                        onClick = onClickCover,
+                        onLongClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onLongClick()
+                        },
+                    ),
+                data = mangaCover,
+                bgColor = bgColor,
+                tint = onBgColor,
+                size = MangaCover.Size.Medium,
+            )
         }
         Column(
             modifier = Modifier

@@ -88,7 +88,7 @@ class UiPreferences(
 
     // SY <--
 
-    fun startScreen() = preferenceStore.getEnum("start_screen", StartScreen.LIBRARY)
+    fun startScreen() = preferenceStore.getEnum("start_screen", StartScreen.HOME)
 
     companion object {
         fun dateFormat(format: String): DateTimeFormatter = when (format) {

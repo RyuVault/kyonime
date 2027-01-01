@@ -59,7 +59,7 @@ fun BaseMangaListItem(
 }
 
 private val defaultCover: @Composable RowScope.(Manga, () -> Unit) -> Unit = { manga, onClick ->
-    MangaCover.Book(
+    MangaCover.Thumb(
         modifier = Modifier
             .fillMaxHeight(),
         data = manga,

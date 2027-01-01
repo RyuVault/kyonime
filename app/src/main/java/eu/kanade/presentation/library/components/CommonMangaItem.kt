@@ -103,7 +103,7 @@ fun MangaCompactGridItem(
             cover = {
                 // KMK -->
                 if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
-                    MangaCoverHide.Book(
+                    MangaCoverHide.Thumb(
                         modifier = Modifier
                             .fillMaxWidth(),
                         bgColor = bgColor ?: (MaterialTheme.colorScheme.surface.takeIf { isSelected }),
@@ -111,7 +111,7 @@ fun MangaCompactGridItem(
                     )
                 } else {
                     // KMK <--
-                    MangaCover.Book(
+                    MangaCover.Thumb(
                         modifier = Modifier
                             // KMK -->
                             // .alpha(if (isSelected) GridSelectedCoverAlpha else coverAlpha)
@@ -237,67 +237,25 @@ fun MangaComfortableGridItem(
         Column {
             MangaGridCover(
                 cover = {
-                    // KMK -->
                     if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
-                        MangaCoverHide.Book(
-                            modifier = Modifier
-                                .fillMaxWidth(),
+                        MangaCoverHide.Thumb(
+                            modifier = Modifier.fillMaxWidth(),
                             bgColor = bgColor ?: (MaterialTheme.colorScheme.surface.takeIf { isSelected }),
                             tint = onBgColor,
                         )
                     } else {
-                        if (fitToPanoramaCover && usePanoramaCover && coverIsWide) {
-                            MangaCover.Panorama(
-                                modifier = Modifier
-                                    // KMK -->
-                                    // .alpha(if (isSelected) GridSelectedCoverAlpha else coverAlpha)
-                                    // KMK <--
-                                    .fillMaxWidth(),
-                                data = coverData,
-                                // KMK -->
-                                alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
-                                bgColor = bgColor ?: (MaterialTheme.colorScheme.surface.takeIf { isSelected }),
-                                tint = onBgColor,
-                                onCoverLoaded = { _, result ->
-                                    val image = result.result.image
-                                    coverRatio.floatValue = image.height.toFloat() / image.width
-                                },
-                                // KMK <--
-                            )
-                        } else {
-                            // KMK <--
-                            MangaCover.Book(
-                                modifier = Modifier
-                                    // KMK -->
-                                    // .alpha(if (isSelected) GridSelectedCoverAlpha else coverAlpha)
-                                    // KMK <--
-                                    .fillMaxWidth(),
-                                data = coverData,
-                                // KMK -->
-                                alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
-                                bgColor = bgColor ?: (MaterialTheme.colorScheme.surface.takeIf { isSelected }),
-                                tint = onBgColor,
-                                onCoverLoaded = { _, result ->
-                                    val image = result.result.image
-                                    coverRatio.floatValue = image.height.toFloat() / image.width
-                                },
-                                scale = if (usePanoramaCover && coverIsWide) {
-                                    ContentScale.Fit
-                                } else {
-                                    ContentScale.Crop
-                                },
-                                // KMK <--
-                            )
-                        }
+                        // Bauhaus 2.0: every browse/library cover is a 16:9 centre crop.
+                        MangaCover.Thumb(
+                            modifier = Modifier.fillMaxWidth(),
+                            data = coverData,
+                            alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
+                            bgColor = bgColor ?: (MaterialTheme.colorScheme.surface.takeIf { isSelected }),
+                            tint = onBgColor,
+                            scale = ContentScale.Crop,
+                        )
                     }
                 },
-                // KMK -->
-                ratio = if (fitToPanoramaCover && usePanoramaCover && coverIsWide) {
-                    MangaCover.Panorama.ratio
-                } else {
-                    MangaCover.Book.ratio
-                },
-                // KMK <--
+                ratio = MangaCover.Thumb.ratio,
                 badgesStart = coverBadgeStart,
                 badgesEnd = coverBadgeEnd,
                 content = {
@@ -332,7 +290,7 @@ private fun MangaGridCover(
     modifier: Modifier = Modifier,
     cover: @Composable BoxScope.() -> Unit = {},
     // KMK -->
-    ratio: Float = MangaCover.Book.ratio,
+    ratio: Float = MangaCover.Thumb.ratio,
     // KMK <--
     badgesStart: (@Composable RowScope.() -> Unit)? = null,
     badgesEnd: (@Composable RowScope.() -> Unit)? = null,
@@ -476,7 +434,7 @@ fun MangaListItem(
     ) {
         // KMK -->
         if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
-            MangaCoverHide.Book(
+            MangaCoverHide.Thumb(
                 modifier = Modifier
                     .fillMaxHeight(),
                 bgColor = bgColor ?: (MaterialTheme.colorScheme.surface.takeIf { isSelected }),
@@ -484,7 +442,7 @@ fun MangaListItem(
             )
         } else {
             // KMK <--
-            MangaCover.Book(
+            MangaCover.Thumb(
                 modifier = Modifier
                     // KMK -->
                     // .alpha(coverAlpha)
