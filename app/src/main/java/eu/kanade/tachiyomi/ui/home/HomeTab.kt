@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import cafe.adriel.voyager.core.model.rememberScreenModel
@@ -18,6 +19,7 @@ import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.player.settings.PlayerPreferences
 import eu.kanade.tachiyomi.ui.search.KyonimeSearchScreen
+import kotlinx.coroutines.launch
 import uy.kohesive.injekt.injectLazy
 
 /**
@@ -42,6 +44,7 @@ data object HomeTab : Tab {
         val context = LocalContext.current
         val screenModel = rememberScreenModel { KyonimeHomeScreenModel() }
         val state by screenModel.state.collectAsState()
+        val scope = rememberCoroutineScope()
 
         KyonimeHomeScreen(
             state = state,
@@ -51,13 +54,15 @@ data object HomeTab : Tab {
             onResume = { entry ->
                 val chapterId = entry.chapterId
                 if (chapterId != null) {
-                    val playerPreferences: PlayerPreferences by injectLazy()
-                    MainActivity.startPlayerActivity(
-                        context = context,
-                        animeId = entry.mangaId,
-                        episodeId = chapterId,
-                        extPlayer = playerPreferences.alwaysUseExternalPlayer().get(),
-                    )
+                    scope.launch {
+                        val playerPreferences: PlayerPreferences by injectLazy()
+                        MainActivity.startPlayerActivity(
+                            context = context,
+                            animeId = entry.mangaId,
+                            episodeId = chapterId,
+                            extPlayer = playerPreferences.alwaysUseExternalPlayer().get(),
+                        )
+                    }
                 } else {
                     navigator.push(MangaScreen(entry.mangaId))
                 }

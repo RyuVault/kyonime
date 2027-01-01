@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- KYONIME monochrome launcher mark: Jost Bold "K", single silhouette. -->
+<!-- KYONIME monochrome launcher mark: same geometric K silhouette, single tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -7,5 +7,5 @@
     android:viewportHeight="108">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M33.431428571428576 31.0V77.0H44.93142857142857V31.0ZM60.57142857142857 31.0 41.71142857142857 52.88285714285715 61.097142857142856 77.0H74.56857142857143L54.92 52.55428571428571L73.58285714285714 31.0Z" />
+        android:pathData="M32.88,32.88H42.56V75.12H32.88ZM64.56,32.88H74.24L52.24,53.12H42.56ZM42.56,56.64H52.24L74.24,75.12H64.56ZM32.88,78.64H75.12V83.92H32.88Z" />
 </vector>
