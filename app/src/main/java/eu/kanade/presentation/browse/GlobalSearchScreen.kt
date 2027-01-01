@@ -18,6 +18,7 @@ import eu.kanade.presentation.browse.components.GlobalSearchToolbar
 import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.presentation.components.KyonimeEmptyState
 import eu.kanade.presentation.components.KyonimeHero
+import eu.kanade.presentation.components.KyonimeSearchHistoryList
 import eu.kanade.presentation.components.KyonimeYellow
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
@@ -46,6 +47,12 @@ fun GlobalSearchScreen(
     bulkFavoriteScreenModel: BulkFavoriteScreenModel,
     hasPinnedSources: Boolean,
     // KMK <--
+    // KMK-HIS -->
+    history: List<String> = emptyList(),
+    onPickHistory: (String) -> Unit = {},
+    onRemoveHistory: (String) -> Unit = {},
+    onClearHistory: () -> Unit = {},
+    // KMK-HIS <--
 ) {
     // KMK -->
     val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
@@ -108,6 +115,13 @@ fun GlobalSearchScreen(
             selection = bulkFavoriteState.selection,
             searchQuery = state.searchQuery.orEmpty(),
             // KMK <--
+            // KMK-HIS -->
+            history = history,
+            onPickHistory = onPickHistory,
+            onRemoveHistory = onRemoveHistory,
+            onClearHistory = onClearHistory,
+            hasSearched = state.total > 0,
+            // KMK-HIS <--
         )
     }
 }
@@ -125,6 +139,13 @@ internal fun GlobalSearchContent(
     selection: List<Manga>,
     searchQuery: String = "",
     // KMK <--
+    // KMK-HIS -->
+    history: List<String> = emptyList(),
+    onPickHistory: (String) -> Unit = {},
+    onRemoveHistory: (String) -> Unit = {},
+    onClearHistory: () -> Unit = {},
+    hasSearched: Boolean = items.isNotEmpty(),
+    // KMK-HIS <--
 ) {
     val successCount = items.values
         .filterIsInstance<SearchItemResult.Success>()
@@ -136,7 +157,7 @@ internal fun GlobalSearchContent(
             KyonimeHero(
                 title = "Pencarian",
                 kicker = if (searchQuery.isBlank()) {
-                    "${items.size} sumber"
+                    if (items.isEmpty()) "Ketik untuk mencari di semua sumber" else "${items.size} sumber"
                 } else {
                     "\"$searchQuery\" · ${items.size} sumber"
                 },
@@ -147,17 +168,35 @@ internal fun GlobalSearchContent(
             )
         }
 
+        // KMK-HIS -->
+        if (searchQuery.isBlank()) {
+            item(key = "kyonime-search-history") {
+                KyonimeSearchHistoryList(
+                    history = history,
+                    onPick = onPickHistory,
+                    onRemove = onRemoveHistory,
+                    onClear = onClearHistory,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
+        // KMK-HIS <--
+
         if (items.isEmpty()) {
             item(key = "kyonime-search-empty") {
-                KyonimeEmptyState(
-                    title = "Belum ada hasil",
-                    message = if (searchQuery.isBlank()) {
-                        "Ketik judul anime di kolom pencarian, hasil dari semua sumber terpasang muncul di sini."
-                    } else {
-                        "Tidak ada judul yang cocok dengan \"$searchQuery\". Coba kata kunci lain atau tambah sumber."
-                    },
-                    accent = KyonimeYellow,
-                )
+                when {
+                    searchQuery.isBlank() -> Unit
+                    hasSearched -> KyonimeEmptyState(
+                        title = "Belum ada hasil",
+                        message = "Tidak ada judul yang cocok dengan \"$searchQuery\". Coba kata kunci lain atau tambah sumber.",
+                        accent = KyonimeYellow,
+                    )
+                    else -> KyonimeEmptyState(
+                        title = "Siap mencari",
+                        message = "Tekan tombol Cari atau Enter untuk mencari \"$searchQuery\" di semua sumber terpasang.",
+                        accent = KyonimeYellow,
+                    )
+                }
             }
         }
 

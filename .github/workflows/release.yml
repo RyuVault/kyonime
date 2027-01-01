@@ -89,16 +89,12 @@ jobs:
           SHA=$(cut -d' ' -f1 dist/KYONIME.apk.sha256)
           SIZE=$(stat -c '%s' dist/KYONIME.apk)
           cat > dist/RELEASE_NOTES.md <<EOF
-          KYONIME 0.1.0-kyonime.5 — pembaruan besar Bauhaus 2.0.
+          KYONIME 0.1.0-kyonime.6 — riwayat pencarian di semua layar cari.
 
-          - Bauhaus 2.0: palet #D62828 / #F4C300 / #1F4E9C / #F2EBDD / #111111, font Jost, sudut 0 dp, garis tebal, hard-offset shadow, mode gelap #141414 lembut
-          - Beranda modern: hero "Lanjut Nonton" 16:9 dengan progress bar, baris trending / update terbaru / rekomendasi, skeleton shimmer, pull-to-refresh
-          - Thumbnail landscape 16:9 (crop tengah) di browse, search, library, dan ekstensi; poster portrait hanya di detail
-          - Settings baru: kartu berkelompok (Umum, Tampilan, Perpustakaan, Pemutar, Ekstensi, Data & Cadangan, Tentang), ikon-tile berwarna, pencarian di atas, swatch palet di Tampilan
-          - Ekstensi: daftar sumber langsung tampil satu kolom 16:9 tanpa pilih filter
-          - Pemutar: gestur geser volume/kecerahan dihapus, diganti stepper tombol; mute MPV + audio focus tetap
-          - Ikon baru: monogram K geometris Bauhaus (adaptive + monochrome) dan banner
-          - Pencarian: riwayat pencarian tersimpan, hapus per item / semua
+          - Riwayat pencarian sekarang muncul juga di pencarian global (tab Jelajahi / Sumber), bukan cuma di layar cari beranda
+          - Layar cari global dengan query kosong langsung menampilkan daftar riwayat; tap untuk mencari ulang, hapus per item, atau "Hapus semua"
+          - Setiap query yang dikirim dari pencarian global, pencarian dalam sumber, maupun layar cari beranda tersimpan otomatis (maks 20, dedup, terbaru di atas)
+          - Saran "Siap mencari" saat query sudah diketik tapi belum dijalankan
           - APK: KYONIME.apk · SHA-256: ${SHA} · ukuran: ${SIZE} bytes
           - Lisensi: GPL-3.0 · Basis: komikku-app/anikku
           EOF

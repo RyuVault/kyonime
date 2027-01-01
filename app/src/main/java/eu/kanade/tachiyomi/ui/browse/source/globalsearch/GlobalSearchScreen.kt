@@ -19,6 +19,7 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
+import eu.kanade.tachiyomi.ui.search.KyonimeSearchHistory
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 class GlobalSearchScreen(
@@ -50,6 +51,10 @@ class GlobalSearchScreen(
         val bulkFavoriteScreenModel = rememberScreenModel { BulkFavoriteScreenModel() }
         val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
 
+        // KMK-HIS -->
+        var history by remember { mutableStateOf(KyonimeSearchHistory.load()) }
+        // KMK-HIS <--
+
         val haptic = LocalHapticFeedback.current
 
         BackHandler(enabled = bulkFavoriteState.selectionMode) {
@@ -80,7 +85,13 @@ class GlobalSearchScreen(
                 state = state,
                 navigateUp = navigator::pop,
                 onChangeSearchQuery = screenModel::updateSearchQuery,
-                onSearch = { screenModel.search() },
+                // KMK-HIS -->
+                onSearch = { query ->
+                    screenModel.updateSearchQuery(query)
+                    screenModel.search()
+                    history = KyonimeSearchHistory.load()
+                },
+                // KMK-HIS <--
                 getManga = { screenModel.getManga(it) },
                 onChangeSearchFilter = screenModel::setSourceFilter,
                 onToggleResults = screenModel::toggleFilterResults,
@@ -109,6 +120,20 @@ class GlobalSearchScreen(
                 bulkFavoriteScreenModel = bulkFavoriteScreenModel,
                 hasPinnedSources = screenModel.hasPinnedSources(),
                 // KMK <--
+                // KMK-HIS -->
+                history = history,
+                onPickHistory = { query ->
+                    screenModel.updateSearchQuery(query)
+                    screenModel.search()
+                    history = KyonimeSearchHistory.load()
+                },
+                onRemoveHistory = { query ->
+                    history = KyonimeSearchHistory.remove(query)
+                },
+                onClearHistory = {
+                    history = KyonimeSearchHistory.clear()
+                },
+                // KMK-HIS <--
             )
         }
 
