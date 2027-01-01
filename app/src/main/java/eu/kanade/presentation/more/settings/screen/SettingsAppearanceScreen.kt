@@ -2,7 +2,19 @@ package eu.kanade.presentation.more.settings.screen
 
 import android.app.Activity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -20,6 +32,11 @@ import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
+import eu.kanade.presentation.components.KyonimeBlue
+import eu.kanade.presentation.components.KyonimeCream
+import eu.kanade.presentation.components.KyonimeInk
+import eu.kanade.presentation.components.KyonimeRed
+import eu.kanade.presentation.components.KyonimeYellow
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.appearance.AppCustomThemeColorPickerScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
@@ -94,11 +111,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                         )
                     }
                 },
-                Preference.PreferenceItem.TextPreference(
+                Preference.PreferenceItem.CustomPreference(
                     title = "Tema KYONIME · Bauhaus",
-                    subtitle = "Merah #D62828 · Kuning #F4C300 · Biru #1F4E9C · Krem #F2EBDD · Tinta #111111. Jost, sudut 0 dp, garis tepi 2 dp.",
-                    enabled = false,
-                ),
+                ) {
+                    BauhausPaletteSwatches()
+                },
             ),
         )
     }
@@ -291,3 +308,45 @@ private val DateFormats = listOf(
     "dd MMM yyyy",
     "MMM dd, yyyy",
 )
+
+
+@Composable
+private fun BauhausPaletteSwatches() {
+    val palette = listOf(
+        KyonimeRed to "#D62828",
+        KyonimeYellow to "#F4C300",
+        KyonimeBlue to "#1F4E9C",
+        KyonimeCream to "#F2EBDD",
+        KyonimeInk to "#111111",
+    )
+    Column(modifier = Modifier.padding(bottom = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            palette.forEach { (color, hex) ->
+                Column(modifier = Modifier.weight(1f)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(40.dp)
+                            .background(color)
+                            .border(2.dp, MaterialTheme.colorScheme.onSurface),
+                    )
+                    Text(
+                        text = hex,
+                        modifier = Modifier.padding(top = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Text(
+            text = "Jost · sudut 0 dp · garis tepi 2 dp · bayangan keras tanpa blur",
+            modifier = Modifier.padding(top = 8.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

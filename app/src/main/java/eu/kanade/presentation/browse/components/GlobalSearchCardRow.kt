@@ -85,7 +85,7 @@ internal fun MangaItem(
     Box(
         modifier = Modifier.width(
             // KMK -->
-            if (panoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama) 205.dp else 96.dp,
+            if (panoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama) 205.dp else 168.dp,
             // KMK <--
         ),
     ) {

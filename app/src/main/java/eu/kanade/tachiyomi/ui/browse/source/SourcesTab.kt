@@ -88,7 +88,11 @@ fun Screen.sourcesTab(
                     val screen = when {
                         // Search selected source for entries to merge or for the recommending entry
                         smartSearchConfig != null -> SmartSearchScreen(source.id, smartSearchConfig)
-                        listing == Listing.Popular && screenModel.useNewSourceNavigation -> SourceFeedScreen(source.id)
+                        listing == Listing.Popular && screenModel.useNewSourceNavigation -> {
+                            // KYONIME: open straight into a populated catalogue instead of an empty feed.
+                            val query = if (source.supportsLatest) Listing.Latest.query else Listing.Popular.query
+                            BrowseSourceScreen(source.id, query)
+                        }
                         else -> BrowseSourceScreen(source.id, listing.query)
                     }
                     navigator.push(screen)

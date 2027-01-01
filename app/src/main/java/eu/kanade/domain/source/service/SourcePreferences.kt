@@ -16,7 +16,7 @@ class SourcePreferences(
 
     fun sourceDisplayMode() = preferenceStore.getObjectFromString(
         "pref_display_mode_catalogue",
-        LibraryDisplayMode.default,
+        LibraryDisplayMode.List,
         LibraryDisplayMode.Serializer::serialize,
         LibraryDisplayMode.Serializer::deserialize,
     )

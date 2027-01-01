@@ -323,62 +323,32 @@ private fun UpdatesUiItem(
         ) {
             // KMK -->
             val mangaCover = update.coverData
-            val coverIsWide = coverRatio.floatValue <= RatioSwitchToPanorama
             val bgColor = mangaCover.dominantCoverColors?.first?.let { Color(it) }
             val onBgColor = mangaCover.dominantCoverColors?.second
             if (isLeader) {
                 if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
-                    MangaCoverHide.Book(
-                        modifier = Modifier
-                            .width(UpdateItemWidth),
+                    MangaCoverHide.Thumb(
+                        modifier = Modifier.width(UpdateItemThumbWidth),
                         bgColor = bgColor ?: (MaterialTheme.colorScheme.surface.takeIf { selected }),
                         tint = onBgColor,
                         size = MangaCover.Size.Medium,
                     )
                 } else {
-                    if (usePanoramaCover && coverIsWide) {
-                        MangaCover.Panorama(
-                            modifier = Modifier
-                                .width(UpdateItemPanoramaWidth),
-                            data = mangaCover,
-                            onClick = onClickCover,
-                            // KMK -->
-                            bgColor = bgColor,
-                            tint = onBgColor,
-                            size = MangaCover.Size.Medium,
-                            onCoverLoaded = { _, result ->
-                                val image = result.result.image
-                                coverRatio.floatValue = image.height.toFloat() / image.width
-                            },
-                            // KMK <--
-                        )
-                    } else {
-                        // KMK <--
-                        MangaCover.Book(
-                            modifier = Modifier
-                                // KMK -->
-                                .width(UpdateItemWidth),
-                            // KMK <--
-                            data = mangaCover,
-                            onClick = onClickCover,
-                            // KMK -->
-                            bgColor = bgColor,
-                            tint = onBgColor,
-                            size = MangaCover.Size.Medium,
-                            onCoverLoaded = { _, result ->
-                                val image = result.result.image
-                                coverRatio.floatValue = image.height.toFloat() / image.width
-                            },
-                        )
-                    }
+                    MangaCover.Thumb(
+                        modifier = Modifier.width(UpdateItemThumbWidth),
+                        data = mangaCover,
+                        onClick = onClickCover,
+                        bgColor = bgColor,
+                        tint = onBgColor,
+                        size = MangaCover.Size.Medium,
+                    )
                 }
             } else {
                 Box(
-                    modifier = Modifier
-                        .width(if (usePanoramaCover && coverIsWide) UpdateItemPanoramaWidth else UpdateItemWidth),
+                    modifier = Modifier.width(UpdateItemThumbWidth),
                 )
-                // KMK <--
             }
+            // KMK <--
 
             Column(
                 modifier = Modifier
@@ -531,6 +501,7 @@ fun CollapseButton(
 
 private val IndicatorSize = MaterialTheme.padding.large
 
+private val UpdateItemThumbWidth = 128.dp // 16:9 centre crop
 private val UpdateItemPanoramaWidth = 108.dp // Book cover
 private val UpdateItemWidth = 48.dp
 // KMK <--

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KYONIME Bauhaus 2.0 launcher mark: geometric K (stem + arms) over a red plinth. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F2EBDD"
+        android:pathData="M32.88,32.88H42.56V75.12H32.88Z" />
+    <path
+        android:fillColor="#F4C300"
+        android:pathData="M64.56,32.88H74.24L52.24,53.12H42.56Z" />
+    <path
+        android:fillColor="#F2EBDD"
+        android:pathData="M42.56,56.64H52.24L74.24,75.12H64.56Z" />
+    <path
+        android:fillColor="#D62828"
+        android:pathData="M32.88,78.64H75.12V83.92H32.88Z" />
+</vector>
